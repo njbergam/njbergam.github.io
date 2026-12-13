@@ -22,12 +22,16 @@ author_profile: true
   .emb-tag { display: inline-block; padding: 0 0.5em; margin-right: 0.3em; border: 1px solid #999; border-radius: 3px; font-size: 0.9em; white-space: nowrap; }
   .emb-tag--ed { border-style: dashed; color: #555; }
   .emb-note { color: #555; }
+  .emb-role { margin: 1em 0 0; padding: 0.1em 0 0.1em 0.9em; border-left: 3px solid #ddd; font-size: 0.85em; line-height: 1.55; }
+  .emb-role-label { font-weight: bold; }
 </style>
 
 <p class="emb-intro">
   The ten most cited single-cell papers in <i>Nature</i> that contain a t-SNE or UMAP plot,
   each shown with its flagship embedding. Where a paper has several, the one that shows the
-  whole dataset is used.
+  whole dataset is used. Each entry also says what the embedding was used for in that paper's
+  analysis: whether it fed into decisions such as the number of clusters, helped generate
+  hypotheses, or was there to display results reached by other means.
 </p>
 
 <p class="emb-method">
@@ -37,6 +41,8 @@ author_profile: true
   single cells in a main or Extended Data figure. Ranked by citation count from
   <a href="https://openalex.org">OpenAlex</a>, retrieved 12 December 2026; counts from other
   indexes differ, and ranks 6&ndash;10 are within about a hundred citations of each other.
+  The notes on each embedding's role are drawn from the paper's own methods, results text and figure
+  captions; where a paper is silent, the note says so and does not guess.
   Figures are cropped from the cited papers and are the property of their authors and publisher.
 </p>
 
@@ -68,6 +74,12 @@ author_profile: true
         {% if p.note %}<span class="emb-note">{{ p.note }}</span>{% endif %}
       </figcaption>
     </figure>
+    {% if p.eda %}
+    <p class="emb-role">
+      <span class="emb-role-label">Role in the analysis{% if p.role %}: {{ p.role | downcase }}{% endif %}.</span>
+      {{ p.eda }}
+    </p>
+    {% endif %}
   </li>
 {% endfor %}
 </ol>

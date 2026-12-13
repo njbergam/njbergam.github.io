@@ -8,6 +8,8 @@
 # main_text : false if the embedding only appears in Extended Data
 # cells     : what was embedded, as stated in the figure caption
 # note      : optional extra remark
+# role      : short label for what the embedding was used for in the paper
+# eda       : blurb on its role in the analysis, from the paper's methods and text
 
 - title: "The single-cell transcriptional landscape of mammalian organogenesis"
   authors: "Cao, Spielmann, Qiu, … Trapnell, Shendure"
@@ -20,6 +22,15 @@
   cells: "2,026,641 cells from mouse embryos, E9.5–E13.5"
   description: "All cells, coloured by Louvain cluster and annotated into 38 major cell types."
   note: "The same paper uses 3D UMAP for its developmental trajectories (Fig. 4)."
+  role: "Shaped the subtype count"
+  eda: >-
+    The 40 Louvain clusters (38 cell types after merging two and discarding a doublet cluster) were computed
+    on 30 principal components, not on the plot; t-SNE was run separately on the same components.
+    The embedding did enter the subtype count, though: when each major type was sub-clustered, highly
+    correlated subclusters were merged only if they were also close to each other in t-SNE space.
+    The authors also read the plot as a replicate check (embryos of the same stage overlap), and they note
+    that t-SNE, unlike UMAP, does not place related cell types near one another, switching to UMAP for
+    the trajectory analysis.
   image: "01-cao-2019.png"
 
 - title: "RNA velocity of single cells"
@@ -32,6 +43,15 @@
   main_text: true
   cells: "18,213 cells from the developing mouse hippocampus"
   description: "RNA velocity field projected onto the t-SNE; arrows show the local average velocity on a regular grid."
+  role: "Interpretive scaffold"
+  eda: >-
+    Clusters come from Louvain on a nearest-neighbour graph, but the lineage structure is read off the
+    embedding: the t-SNE “revealed a complex manifold with multiple branches”, whose tips were then
+    identified with marker genes. Velocity arrows projected onto it are used to orient the tree (root in
+    radial glia) and to pick out the branch point where Prox1 separates granule from pyramidal fates.
+    The authors caution that cells with no apparent velocity in one embedding can still be moving in a
+    subspace that is not shown, and report that the projection is most sensitive to the neighbourhood size
+    used to draw it.
   image: "02-lamanno-2018.png"
 
 - title: "Single-cell transcriptomics of 20 mouse organs creates a Tabula Muris"
@@ -44,6 +64,15 @@
   main_text: true
   cells: "44,949 FACS-sorted cells from 20 mouse organs"
   description: "All FACS cells, coloured by organ and labelled with the predominant cell type of each cluster."
+  role: "Display of results"
+  eda: >-
+    The 54 global clusters come from Louvain clustering on a shared-nearest-neighbour graph in
+    principal-component space, with the resolution and number of components tuned by the analysts; the
+    t-SNE is run on the same components to show them. The paper's reading of this figure (cells group by
+    cell type across organs, not by organ or batch) is backed by cluster co-membership counts and a
+    heterogeneity score, not by the plot, and the authors warn that co-clustering alone does not show two
+    populations are the same cell type. Clusters that “appeared to be mixtures” were split further; the
+    paper does not say whether that was judged on the t-SNE.
   image: "03-tabula-muris-2018.png"
 
 - title: "Single-cell transcriptomic analysis of Alzheimer’s disease"
@@ -56,6 +85,14 @@
   main_text: false
   cells: "75,060 nuclei from the prefrontal cortex of 48 individuals"
   description: "All annotated nuclei, coloured by major cell type."
+  role: "Guided quality control"
+  eda: >-
+    The t-SNE was used before any clustering. The authors projected all 80,660 nuclei “as initial
+    reference”, saw that nuclei with outlying quality metrics grouped together in the plot, and on that
+    basis (plus scatter plots) set the filters that removed low-gene and high-mitochondrial nuclei.
+    The cell types do not come from it: 20 Louvain pre-clusters were computed on a nearest-neighbour graph
+    from 50 principal components and collapsed to 8 broad types using marker genes. The panel shown is the
+    annotated end result.
   image: "04-mathys-2019.png"
 
 - title: "Single-cell reconstruction of the early maternal–fetal interface in humans"
@@ -68,6 +105,13 @@
   main_text: true
   cells: "cells from 11 deciduas, 5 placentas and 6 blood samples (10x Genomics and Smart-seq2)"
   description: "Placental and decidual cell clusters, coloured by cell type or state."
+  role: "Display of results"
+  eda: >-
+    Clusters come from Seurat's shared-nearest-neighbour clustering on canonical-correlation vectors,
+    with the resolution “tuned so that it produced a number of clusters large enough to capture most of
+    the biological variability”; how that was judged is not stated. UMAP was run with default parameters
+    to show the annotated clusters, and the paper's findings are argued from marker genes, ligand–receptor
+    analysis and tissue staining. Nothing in the text attributes a decision or hypothesis to the plot.
   image: "05-vento-tormo-2018.png"
 
 - title: "A molecular atlas of cell types and zonation in the brain vasculature"
@@ -80,7 +124,14 @@
   main_text: false
   cells: "vascular and vessel-associated cells from adult mouse brain"
   description: "Positions of the major cell classes, as annotated using marker expression."
-  note: "Clustering in the main text is by BackSPIN; the t-SNE is a supporting view."
+  role: "Cited as evidence"
+  eda: >-
+    Cell types were defined by BackSPIN (38 groups, merged to 15 after manual inspection of expression
+    bar plots). The t-SNE was computed separately, with default parameters on the full normalized count
+    matrix, and labelled afterwards using markers. The paper cites it as a second, agreeing view: BackSPIN
+    and t-SNE both set the newly described fibroblast-like cells apart from other vascular cells, t-SNE
+    “clearly separated” brain from lung pericytes (Extended Data Fig. 9c), and neither view showed
+    grouping by mouse or experiment.
   image: "06-vanlandewijck-2018.png"
 
 - title: "Cells of the adult human heart"
@@ -93,6 +144,14 @@
   main_text: true
   cells: "487,106 cells and nuclei from adult human hearts"
   description: "All cells and nuclei, delineating 11 cardiac cell types with their marker genes."
+  role: "Display of results"
+  eda: >-
+    The labels precede the plot. Each data source (cells, CD45+ cells, nuclei) was clustered and
+    annotated separately; the sources were then aligned with a variational autoencoder (scGen) using those
+    cell-type labels as anchors, and the global UMAP was built on the aligned data. The plot therefore
+    could not have informed the choice of 11 cell types, and its clean separation is partly built in by the
+    label-anchored alignment (an inference from the methods; the paper does not discuss it). The same embedding is also
+    shown coloured by source and by heart region (Extended Data Fig. 2).
   image: "07-litvinukova-2020.png"
 
 - title: "Resolving the fibrotic niche of human liver cirrhosis at single-cell level"
@@ -105,6 +164,14 @@
   main_text: true
   cells: "66,135 non-parenchymal cells from 5 healthy and 5 cirrhotic human livers"
   description: "All cells, coloured by cell lineage inferred from marker gene signatures."
+  role: "Display of results"
+  eda: >-
+    The 21 populations come from Seurat's graph-based clustering, with the number of principal
+    components and the resolution tuned by the analysts; the t-SNE uses the same components, with
+    perplexity scaled from 30 to 300 by dataset size. This panel shows the lineage annotation (10 lineages
+    from marker signatures), and its neighbouring panel is used to show that every cluster contains both
+    healthy and cirrhotic cells. Later in the paper, pseudotime and RNA velocity are drawn on similar
+    embeddings to argue for macrophage, endothelial and mesenchymal trajectories.
   image: "08-ramachandran-2019.png"
 
 - title: "Transcriptome-scale super-resolved imaging in tissues by RNA seqFISH+"
@@ -117,6 +184,13 @@
   main_text: true
   cells: "2,963 cells imaged in mouse cortex, subventricular zone and olfactory bulb"
   description: "seqFISH+ expression profiles (10,000 genes), coloured by cluster and grouped into cell classes."
+  role: "Display of results"
+  eda: >-
+    Cells were clustered by Louvain on a principal-component neighbour graph, and separately by
+    hierarchical clustering with significance-tested splits, which the authors report gave similar
+    results; the UMAP was produced afterwards to show the clusters in two dimensions. The paper's evidence
+    for the clusters is their correlation with scRNA-seq cell types and the way they map back onto cortical
+    layers in the tissue, not the embedding.
   image: "09-eng-2019.png"
 
 - title: "Transfer learning enables predictions in network biology"
@@ -130,4 +204,10 @@
   cells: "human heart cells from 42 patients"
   description: "Original expression data (left) against pretrained Geneformer cell embeddings (right), coloured by cell type (top) and by patient (bottom)."
   note: "A model paper rather than an atlas: the UMAPs show learned embeddings, not expression space."
+  role: "Cited as evidence"
+  eda: >-
+    The side-by-side UMAPs are how the paper shows that pretrained Geneformer embeddings group by cell
+    type where the original data group by patient. No quantitative mixing metric accompanies this panel, so
+    that claim rests on the plot. No clusters or cell types are derived from it, and the
+    paper's quantitative results come from classifier accuracy and in silico perturbation.
   image: "10-theodoris-2023.png"
