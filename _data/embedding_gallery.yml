@@ -1,0 +1,133 @@
+# Flagship t-SNE / UMAP plots in highly cited single-cell papers.
+# Rendered by _pages/embeddings.html, which sorts entries by `citations` (descending),
+# so to add a paper just append an entry and drop its image in /images/embeddings/.
+#
+# citations : OpenAlex cited_by_count, retrieved 2026-12-12
+# method    : "t-SNE" or "UMAP"
+# figure    : which panel the image is cropped from
+# main_text : false if the embedding only appears in Extended Data
+# cells     : what was embedded, as stated in the figure caption
+# note      : optional extra remark
+
+- title: "The single-cell transcriptional landscape of mammalian organogenesis"
+  authors: "Cao, Spielmann, Qiu, … Trapnell, Shendure"
+  ref: "Nature 566, 496–502 (2019)"
+  doi: "10.1038/s41586-019-0969-x"
+  citations: 4632
+  method: "t-SNE"
+  figure: "Fig. 2a"
+  main_text: true
+  cells: "2,026,641 cells from mouse embryos, E9.5–E13.5"
+  description: "All cells, coloured by Louvain cluster and annotated into 38 major cell types."
+  note: "The same paper uses 3D UMAP for its developmental trajectories (Fig. 4)."
+  image: "01-cao-2019.png"
+
+- title: "RNA velocity of single cells"
+  authors: "La Manno, Soldatov, Zeisel, … Linnarsson, Kharchenko"
+  ref: "Nature 560, 494–498 (2018)"
+  doi: "10.1038/s41586-018-0414-6"
+  citations: 4227
+  method: "t-SNE"
+  figure: "Fig. 3c"
+  main_text: true
+  cells: "18,213 cells from the developing mouse hippocampus"
+  description: "RNA velocity field projected onto the t-SNE; arrows show the local average velocity on a regular grid."
+  image: "02-lamanno-2018.png"
+
+- title: "Single-cell transcriptomics of 20 mouse organs creates a Tabula Muris"
+  authors: "The Tabula Muris Consortium"
+  ref: "Nature 562, 367–372 (2018)"
+  doi: "10.1038/s41586-018-0590-4"
+  citations: 2862
+  method: "t-SNE"
+  figure: "Fig. 2"
+  main_text: true
+  cells: "44,949 FACS-sorted cells from 20 mouse organs"
+  description: "All FACS cells, coloured by organ and labelled with the predominant cell type of each cluster."
+  image: "03-tabula-muris-2018.png"
+
+- title: "Single-cell transcriptomic analysis of Alzheimer’s disease"
+  authors: "Mathys, Davila-Velderrain, Peng, … Kellis, Tsai"
+  ref: "Nature 570, 332–337 (2019)"
+  doi: "10.1038/s41586-019-1195-2"
+  citations: 2643
+  method: "t-SNE"
+  figure: "Extended Data Fig. 2c"
+  main_text: false
+  cells: "75,060 nuclei from the prefrontal cortex of 48 individuals"
+  description: "All annotated nuclei, coloured by major cell type."
+  image: "04-mathys-2019.png"
+
+- title: "Single-cell reconstruction of the early maternal–fetal interface in humans"
+  authors: "Vento-Tormo, Efremova, Botting, … Teichmann"
+  ref: "Nature 563, 347–353 (2018)"
+  doi: "10.1038/s41586-018-0698-6"
+  citations: 2313
+  method: "UMAP"
+  figure: "Fig. 1c"
+  main_text: true
+  cells: "cells from 11 deciduas, 5 placentas and 6 blood samples (10x Genomics and Smart-seq2)"
+  description: "Placental and decidual cell clusters, coloured by cell type or state."
+  image: "05-vento-tormo-2018.png"
+
+- title: "A molecular atlas of cell types and zonation in the brain vasculature"
+  authors: "Vanlandewijck, He, Mäe, … Betsholtz"
+  ref: "Nature 554, 475–480 (2018)"
+  doi: "10.1038/nature25739"
+  citations: 1948
+  method: "t-SNE"
+  figure: "Extended Data Fig. 1j"
+  main_text: false
+  cells: "vascular and vessel-associated cells from adult mouse brain"
+  description: "Positions of the major cell classes, as annotated using marker expression."
+  note: "Clustering in the main text is by BackSPIN; the t-SNE is a supporting view."
+  image: "06-vanlandewijck-2018.png"
+
+- title: "Cells of the adult human heart"
+  authors: "Litviňuková, Talavera-López, Maatz, … Teichmann"
+  ref: "Nature 588, 466–472 (2020)"
+  doi: "10.1038/s41586-020-2797-4"
+  citations: 1943
+  method: "UMAP"
+  figure: "Fig. 1c"
+  main_text: true
+  cells: "487,106 cells and nuclei from adult human hearts"
+  description: "All cells and nuclei, delineating 11 cardiac cell types with their marker genes."
+  image: "07-litvinukova-2020.png"
+
+- title: "Resolving the fibrotic niche of human liver cirrhosis at single-cell level"
+  authors: "Ramachandran, Dobie, Wilson-Kanamori, … Henderson"
+  ref: "Nature 575, 512–518 (2019)"
+  doi: "10.1038/s41586-019-1631-3"
+  citations: 1916
+  method: "t-SNE"
+  figure: "Fig. 1d"
+  main_text: true
+  cells: "66,135 non-parenchymal cells from 5 healthy and 5 cirrhotic human livers"
+  description: "All cells, coloured by cell lineage inferred from marker gene signatures."
+  image: "08-ramachandran-2019.png"
+
+- title: "Transcriptome-scale super-resolved imaging in tissues by RNA seqFISH+"
+  authors: "Eng, Lawson, Zhu, … Cai"
+  ref: "Nature 568, 235–239 (2019)"
+  doi: "10.1038/s41586-019-1049-y"
+  citations: 1899
+  method: "UMAP"
+  figure: "Fig. 3e"
+  main_text: true
+  cells: "2,963 cells imaged in mouse cortex, subventricular zone and olfactory bulb"
+  description: "seqFISH+ expression profiles (10,000 genes), coloured by cluster and grouped into cell classes."
+  image: "09-eng-2019.png"
+
+- title: "Transfer learning enables predictions in network biology"
+  authors: "Theodoris, Xiao, Chopra, … Ellinor"
+  ref: "Nature 618, 616–624 (2023)"
+  doi: "10.1038/s41586-023-06139-9"
+  citations: 1864
+  method: "UMAP"
+  figure: "Extended Data Fig. 10a"
+  main_text: false
+  cells: "human heart cells from 42 patients"
+  description: "Original expression data (left) against pretrained Geneformer cell embeddings (right), coloured by cell type (top) and by patient (bottom)."
+  note: "A model paper rather than an atlas: the UMAPs show learned embeddings, not expression space."
+  image: "10-theodoris-2023.png"
