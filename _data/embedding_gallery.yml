@@ -2,7 +2,7 @@
 # Rendered by _pages/embeddings.html, which sorts entries by `citations` (descending),
 # so to add a paper just append an entry and drop its image in /images/embeddings/.
 #
-# citations : OpenAlex cited_by_count, retrieved 2026-12-12
+# citations : OpenAlex cited_by_count, retrieved 2026-12-13
 # method    : "t-SNE" or "UMAP"
 # figure    : which panel the image is cropped from
 # main_text : false if the embedding only appears in Extended Data
@@ -10,12 +10,19 @@
 # note      : optional extra remark
 # role      : short label for what the embedding was used for in the paper
 # eda       : blurb on its role in the analysis, from the paper's methods and text
+# short     : short name used in the summary at the top of the page
+# use       : category for that summary, one of
+#             grouping  - the plot entered a decision about which clusters or types to merge, split or keep
+#             filtering - cells were removed, or filters chosen, on the basis of the plot
+#             evidence  - no role in clustering, but a claim is argued from the plot
+#             display   - no reported use beyond showing results reached by other means
+#             unknown   - methods not accessible
 
 - title: "The single-cell transcriptional landscape of mammalian organogenesis"
   authors: "Cao, Spielmann, Qiu, … Trapnell, Shendure"
   ref: "Nature 566, 496–502 (2019)"
   doi: "10.1038/s41586-019-0969-x"
-  citations: 4632
+  citations: 4637
   method: "t-SNE"
   figure: "Fig. 2a"
   main_text: true
@@ -31,13 +38,15 @@
     The authors also read the plot as a replicate check (embryos of the same stage overlap), and they note
     that t-SNE, unlike UMAP, does not place related cell types near one another, switching to UMAP for
     the trajectory analysis.
+  short: "Cao 2019"
+  use: "grouping"
   image: "01-cao-2019.png"
 
 - title: "RNA velocity of single cells"
   authors: "La Manno, Soldatov, Zeisel, … Linnarsson, Kharchenko"
   ref: "Nature 560, 494–498 (2018)"
   doi: "10.1038/s41586-018-0414-6"
-  citations: 4227
+  citations: 4239
   method: "t-SNE"
   figure: "Fig. 3c"
   main_text: true
@@ -52,13 +61,15 @@
     The authors caution that cells with no apparent velocity in one embedding can still be moving in a
     subspace that is not shown, and report that the projection is most sensitive to the neighbourhood size
     used to draw it.
+  short: "La Manno 2018"
+  use: "evidence"
   image: "02-lamanno-2018.png"
 
 - title: "Single-cell transcriptomics of 20 mouse organs creates a Tabula Muris"
   authors: "The Tabula Muris Consortium"
   ref: "Nature 562, 367–372 (2018)"
   doi: "10.1038/s41586-018-0590-4"
-  citations: 2862
+  citations: 2873
   method: "t-SNE"
   figure: "Fig. 2"
   main_text: true
@@ -73,13 +84,15 @@
     heterogeneity score, not by the plot, and the authors warn that co-clustering alone does not show two
     populations are the same cell type. Clusters that “appeared to be mixtures” were split further; the
     paper does not say whether that was judged on the t-SNE.
+  short: "Tabula Muris 2018"
+  use: "display"
   image: "03-tabula-muris-2018.png"
 
 - title: "Single-cell transcriptomic analysis of Alzheimer’s disease"
   authors: "Mathys, Davila-Velderrain, Peng, … Kellis, Tsai"
   ref: "Nature 570, 332–337 (2019)"
   doi: "10.1038/s41586-019-1195-2"
-  citations: 2643
+  citations: 2651
   method: "t-SNE"
   figure: "Extended Data Fig. 2c"
   main_text: false
@@ -93,13 +106,15 @@
     The cell types do not come from it: 20 Louvain pre-clusters were computed on a nearest-neighbour graph
     from 50 principal components and collapsed to 8 broad types using marker genes. The panel shown is the
     annotated end result.
+  short: "Mathys 2019"
+  use: "filtering"
   image: "04-mathys-2019.png"
 
 - title: "Single-cell reconstruction of the early maternal–fetal interface in humans"
   authors: "Vento-Tormo, Efremova, Botting, … Teichmann"
   ref: "Nature 563, 347–353 (2018)"
   doi: "10.1038/s41586-018-0698-6"
-  citations: 2313
+  citations: 2314
   method: "UMAP"
   figure: "Fig. 1c"
   main_text: true
@@ -112,13 +127,15 @@
     the biological variability”; how that was judged is not stated. UMAP was run with default parameters
     to show the annotated clusters, and the paper's findings are argued from marker genes, ligand–receptor
     analysis and tissue staining. Nothing in the text attributes a decision or hypothesis to the plot.
+  short: "Vento-Tormo 2018"
+  use: "display"
   image: "05-vento-tormo-2018.png"
 
 - title: "A molecular atlas of cell types and zonation in the brain vasculature"
   authors: "Vanlandewijck, He, Mäe, … Betsholtz"
   ref: "Nature 554, 475–480 (2018)"
   doi: "10.1038/nature25739"
-  citations: 1948
+  citations: 1952
   method: "t-SNE"
   figure: "Extended Data Fig. 1j"
   main_text: false
@@ -132,13 +149,15 @@
     and t-SNE both set the newly described fibroblast-like cells apart from other vascular cells, t-SNE
     “clearly separated” brain from lung pericytes (Extended Data Fig. 9c), and neither view showed
     grouping by mouse or experiment.
+  short: "Vanlandewijck 2018"
+  use: "evidence"
   image: "06-vanlandewijck-2018.png"
 
 - title: "Cells of the adult human heart"
   authors: "Litviňuková, Talavera-López, Maatz, … Teichmann"
   ref: "Nature 588, 466–472 (2020)"
   doi: "10.1038/s41586-020-2797-4"
-  citations: 1943
+  citations: 1948
   method: "UMAP"
   figure: "Fig. 1c"
   main_text: true
@@ -152,13 +171,15 @@
     could not have informed the choice of 11 cell types, and its clean separation is partly built in by the
     label-anchored alignment (an inference from the methods; the paper does not discuss it). The same embedding is also
     shown coloured by source and by heart region (Extended Data Fig. 2).
+  short: "Litviňuková 2020"
+  use: "display"
   image: "07-litvinukova-2020.png"
 
 - title: "Resolving the fibrotic niche of human liver cirrhosis at single-cell level"
   authors: "Ramachandran, Dobie, Wilson-Kanamori, … Henderson"
   ref: "Nature 575, 512–518 (2019)"
   doi: "10.1038/s41586-019-1631-3"
-  citations: 1916
+  citations: 1921
   method: "t-SNE"
   figure: "Fig. 1d"
   main_text: true
@@ -172,13 +193,15 @@
     from marker signatures), and its neighbouring panel is used to show that every cluster contains both
     healthy and cirrhotic cells. Later in the paper, pseudotime and RNA velocity are drawn on similar
     embeddings to argue for macrophage, endothelial and mesenchymal trajectories.
+  short: "Ramachandran 2019"
+  use: "display"
   image: "08-ramachandran-2019.png"
 
 - title: "Transcriptome-scale super-resolved imaging in tissues by RNA seqFISH+"
   authors: "Eng, Lawson, Zhu, … Cai"
   ref: "Nature 568, 235–239 (2019)"
   doi: "10.1038/s41586-019-1049-y"
-  citations: 1899
+  citations: 1900
   method: "UMAP"
   figure: "Fig. 3e"
   main_text: true
@@ -191,13 +214,15 @@
     results; the UMAP was produced afterwards to show the clusters in two dimensions. The paper's evidence
     for the clusters is their correlation with scRNA-seq cell types and the way they map back onto cortical
     layers in the tissue, not the embedding.
+  short: "Eng 2019"
+  use: "display"
   image: "09-eng-2019.png"
 
 - title: "Transfer learning enables predictions in network biology"
   authors: "Theodoris, Xiao, Chopra, … Ellinor"
   ref: "Nature 618, 616–624 (2023)"
   doi: "10.1038/s41586-023-06139-9"
-  citations: 1864
+  citations: 1865
   method: "UMAP"
   figure: "Extended Data Fig. 10a"
   main_text: false
@@ -210,4 +235,225 @@
     type where the original data group by patient. No quantitative mixing metric accompanies this panel, so
     that claim rests on the plot. No clusters or cell types are derived from it, and the
     paper's quantitative results come from classifier accuracy and in silico perturbation.
+  short: "Theodoris 2023"
+  use: "evidence"
   image: "10-theodoris-2023.png"
+
+- title: "Conserved cell types with divergent features in human versus mouse cortex"
+  authors: "Hodge, Bakken, Miller, … Koch, Lein"
+  ref: "Nature 573, 61–68 (2019)"
+  doi: "10.1038/s41586-019-1506-7"
+  citations: 1848
+  method: "t-SNE"
+  figure: "Fig. 1b"
+  main_text: true
+  cells: "15,928 nuclei from human middle temporal gyrus"
+  description: "All nuclei, coloured by cluster, by donor and by dissected cortical layer."
+  role: "Display of results"
+  eda: >-
+    The 75 cell types come from an iterative procedure (principal components, Louvain on a
+    nearest-neighbour graph, merging of cluster pairs that lack marker genes), repeated on 100 random
+    subsets to form consensus clusters. The number of clusters is set by marker-gene criteria, and
+    requiring more markers merges some of them. The methods do not describe the t-SNE at all. The panel
+    is cited once, in support of the statement that nuclei from postmortem and neurosurgical tissue
+    cluster together.
+  short: "Hodge 2019"
+  use: "display"
+  image: "11-hodge-2019.png"
+
+- title: "Shared and distinct transcriptomic cell types across neocortical areas"
+  authors: "Tasic, Yao, Graybuck, … Koch, Zeng"
+  ref: "Nature 563, 72–78 (2018)"
+  doi: "10.1038/s41586-018-0654-5"
+  citations: 1824
+  method: "t-SNE"
+  figure: "Fig. 2a"
+  main_text: true
+  cells: "23,822 cells from two areas of mouse neocortex (VISp and ALM)"
+  description: "All cluster-assigned cells, coloured by cortical area, by class and by cluster."
+  role: "Display of results"
+  eda: >-
+    The 133 types come from iterative clustering run in two modes (principal components and gene
+    modules), repeated 100 times on random 80% subsets and resolved into consensus clusters. The t-SNE was
+    computed afterwards on 4,020 genes chosen as the top differentially expressed genes between every pair
+    of those clusters, so its separation is partly a product of the clustering it displays (an inference
+    from the methods; the paper does not discuss it). The paper's main reading of this panel, that
+    glutamatergic types are area-specific while GABAergic types are shared, is quantified separately by
+    counts of differentially expressed genes (Fig. 2b–d).
+  short: "Tasic 2018"
+  use: "display"
+  image: "12-tasic-2018.png"
+
+- title: "A single-cell survey of the small intestinal epithelium"
+  authors: "Haber, Biton, Rogel, … Xavier, Regev"
+  ref: "Nature 551, 333–339 (2017)"
+  doi: "10.1038/nature24489"
+  citations: 1770
+  method: "t-SNE"
+  figure: "Fig. 1b"
+  main_text: true
+  cells: "7,216 epithelial cells from mouse small intestine"
+  description: "Droplet-based profiles, coloured by cluster and labelled post hoc by cell type."
+  role: "Used to remove contaminating cells"
+  eda: >-
+    The 15 clusters come from Infomap on a nearest-neighbour graph of significant principal
+    components, and the paper presents the t-SNE as a visualization of them, labelled post hoc with marker
+    genes. One earlier step did use the embedding directly: 264 contaminating immune cells were removed by
+    density-based clustering (DBSCAN) of the t-SNE map, because “they formed an extremely distinct
+    cluster”. The cells shown here are what remained.
+  short: "Haber 2017"
+  use: "filtering"
+  image: "13-haber-2017.png"
+
+- title: "A molecular cell atlas of the human lung from single-cell RNA sequencing"
+  authors: "Travaglini, Nabhan, Penland, … Quake, Krasnow"
+  ref: "Nature 587, 619–625 (2020)"
+  doi: "10.1038/s41586-020-2922-4"
+  citations: 1712
+  method: "t-SNE"
+  figure: "Extended Data Fig. 1b"
+  main_text: false
+  cells: "lung and blood cells from one participant (10x)"
+  description: "Part of the workflow diagram: the same t-SNE shown four times, each highlighting one tissue compartment by its marker gene."
+  role: "Display of results"
+  eda: >-
+    The t-SNE appears only as an illustration inside the workflow diagram, showing how cells were
+    split into four tissue compartments by marker genes before each compartment was re-clustered. The 58
+    populations come from Louvain clustering on principal components judged “biologically meaningful”,
+    at an “empirically set” resolution, repeated until the genes separating clusters were no longer
+    biologically meaningful. That stopping rule is a judgement about genes, not about the plot. The
+    methods do not say how the t-SNE was computed.
+  short: "Travaglini 2020"
+  use: "display"
+  image: "14-travaglini-2020.png"
+
+- title: "Lineage tracking reveals dynamic relationships of T cells in colorectal cancer"
+  authors: "Zhang, Yu, Zheng, … Ouyang, Zhang"
+  ref: "Nature 564, 268–272 (2018)"
+  doi: "10.1038/s41586-018-0694-x"
+  citations: 1511
+  method: "t-SNE"
+  figure: "Fig. 1a"
+  main_text: true
+  cells: "8,530 T cells from 12 patients with colorectal cancer"
+  description: "Left, the 20 T cell clusters (8 CD8+ and 12 CD4+); right, the same map with clonal T cells highlighted."
+  role: "Not determined"
+  eda: >-
+    The methods are paywalled and no open copy was accessible, so this note rests on the figure
+    captions alone. They show the t-SNE being used to display the 20 clusters, to mark which cells belong
+    to expanded T cell clones, and to compare the labels produced by three clustering methods (SC3, Seurat
+    and sscClust; Extended Data Fig. 3f). Whether the embedding entered the clustering itself cannot be
+    told from the captions.
+  short: "Zhang 2018"
+  use: "unknown"
+  image: "15-zhang-2018.png"
+
+- title: "A high-resolution transcriptomic and spatial atlas of cell types in the whole mouse brain"
+  authors: "Yao, van Velthoven, Kunst, … Zhuang, Zeng"
+  ref: "Nature 624, 317–332 (2023)"
+  doi: "10.1038/s41586-023-06812-z"
+  citations: 1423
+  method: "UMAP"
+  figure: "Fig. 1b"
+  main_text: true
+  cells: "about 4.0 million cells from the whole adult mouse brain"
+  description: "All cells, coloured by the 34 classes of the taxonomy."
+  role: "Shaped the cell-type hierarchy"
+  eda: >-
+    The 5,322 clusters come from iterative clustering, not from the plot, but the coarser levels of
+    the hierarchy were shaped with it. Classes and subclasses were first generated automatically, then
+    “visualized together with all the other metadata on UMAPs and on MERFISH sections” for manual
+    examination, after which borderline cases were adjusted and some subclasses split or merged;
+    supertypes were likewise “adjusted based on manual inspection of 2D and 3D UMAPs and MERFISH
+    sections”. The UMAP is itself built from 8,460 marker genes, with at most 1,000 cells per cluster
+    used to fit it. The authors note that relationships among types “cannot be fully captured by a
+    one-dimensional hierarchical tree or two-dimensional UMAPs”.
+  short: "Yao 2023"
+  use: "grouping"
+  image: "16-yao-2023.png"
+
+- title: "Cell diversity and network dynamics in photosensitive human brain organoids"
+  authors: "Quadrato, Nguyen, Macosko, … McCarroll, Arlotta"
+  ref: "Nature 545, 48–53 (2017)"
+  doi: "10.1038/nature22047"
+  citations: 1419
+  method: "t-SNE"
+  figure: "Fig. 1b"
+  main_text: true
+  cells: "66,889 cells from 19 six-month-old human brain organoids"
+  description: "All cells, coloured by the ten main clusters."
+  role: "Display of results"
+  eda: >-
+    The ten main clusters come from Louvain clustering on a shared-nearest-neighbour graph in 20
+    principal components at a very low resolution (0.01). A second round at high resolution, merging
+    clusters separated by fewer than ten differentially expressed genes, gave 202 subclusters. The t-SNE
+    displays the first-round result. A neighbouring panel colours the same map by organoid, but
+    organoid-to-organoid variability is quantified from cluster frequencies, not from the plot.
+  short: "Quadrato 2017"
+  use: "display"
+  image: "17-quadrato-2017.png"
+
+- title: "Spatial and temporal heterogeneity of mouse and human microglia at single-cell resolution"
+  authors: "Masuda, Sankowski, Staszewski, … Stadelmann, Prinz"
+  ref: "Nature 566, 388–392 (2019)"
+  doi: "10.1038/s41586-019-0924-x"
+  citations: 1362
+  method: "t-SNE"
+  figure: "Fig. 1b"
+  main_text: true
+  cells: "2,966 microglia from embryonic, juvenile and adult mice"
+  description: "All cells, coloured by cluster (ten major and three minor)."
+  role: "Not determined"
+  eda: >-
+    The methods are paywalled and no open copy was accessible, so this note rests on the figure
+    captions alone. They use the t-SNE to display the 13 clusters and to map gene expression, and they
+    treat its two visible “clouds” as populations in their own right: one is described as embryonic
+    microglia and the other as juvenile and adult microglia, and a later panel is organized by cloud. How
+    the clusters were computed, and whether the embedding played a part, cannot be told from the
+    captions.
+  short: "Masuda 2019"
+  use: "unknown"
+  image: "18-masuda-2019.png"
+
+- title: "A single-cell transcriptomic atlas characterizes ageing tissues in the mouse"
+  authors: "The Tabula Muris Consortium"
+  ref: "Nature 583, 590–595 (2020)"
+  doi: "10.1038/s41586-020-2496-1"
+  citations: 1328
+  method: "UMAP"
+  figure: "Fig. 1c"
+  main_text: true
+  cells: "356,213 cells from 23 tissues and organs of mice at six ages"
+  description: "All cells, coloured by organ and overlaid with Louvain cluster numbers."
+  role: "Display of results"
+  eda: >-
+    Cells were clustered with Louvain and Leiden on a neighbour graph, batch-corrected across the
+    two sequencing methods, and the methods mention the UMAP only as the visualization. Cell types were
+    annotated organ by organ beforehand, using the earlier Tabula Muris as a reference with manual
+    curation. The claim that same-type cells from different organs group together is assessed by counting
+    the co-occurrence of annotations within clusters, not by reading the plot.
+  short: "Tabula Muris Senis 2020"
+  use: "display"
+  image: "19-tms-2020.png"
+
+- title: "A revised airway epithelial hierarchy includes CFTR-expressing ionocytes"
+  authors: "Montoro, Haber, Biton, … Regev, Rajagopal"
+  ref: "Nature 560, 319–324 (2018)"
+  doi: "10.1038/s41586-018-0393-7"
+  citations: 1307
+  method: "t-SNE"
+  figure: "Fig. 1b"
+  main_text: true
+  cells: "7,193 epithelial cells from mouse trachea"
+  description: "Droplet-based profiles, coloured by cluster; the ionocyte cluster is circled."
+  role: "Used to remove contaminating cells"
+  eda: >-
+    The methods state that the t-SNE is “for visualization purposes only (and not for
+    clustering)”: the seven cell types come from Infomap on a nearest-neighbour graph of principal
+    components, with clusters merged by marker-gene scores. As in the same group's intestinal atlas (Haber
+    2017), the embedding was nonetheless used upstream: contaminating endothelial cells, macrophages and
+    fibroblasts were identified by density-based clustering (DBSCAN) of the t-SNE map and removed. The
+    circled ionocyte cluster, the paper's main discovery, comes from the graph-based step.
+  short: "Montoro 2018"
+  use: "filtering"
+  image: "20-montoro-2018.png"

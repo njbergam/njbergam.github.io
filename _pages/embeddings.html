@@ -24,10 +24,17 @@ author_profile: true
   .emb-note { color: #555; }
   .emb-role { margin: 1em 0 0; padding: 0.1em 0 0.1em 0.9em; border-left: 3px solid #ddd; font-size: 0.85em; line-height: 1.55; }
   .emb-role-label { font-weight: bold; }
+  .emb-sum { margin: 0 0 2.5em; padding: 1em 1.2em; border: 1px solid #e5e5e5; border-radius: 4px; font-size: 0.9em; line-height: 1.55; }
+  .emb-sum-title { margin: 0 0 0.6em; font-size: 1.15em; font-weight: bold; }
+  .emb-sum p { margin: 0 0 0.9em; }
+  .emb-sum-row { display: flex; gap: 0.9em; padding: 0.55em 0; border-top: 1px solid #eee; }
+  .emb-sum-n { flex: none; width: 1.8em; font-size: 1.5em; font-weight: bold; line-height: 1.1; text-align: right; color: #666; font-variant-numeric: tabular-nums; }
+  .emb-sum-names { color: #555; }
+  .emb-sum-foot { margin: 0.9em 0 0 !important; padding-top: 0.8em; border-top: 1px solid #eee; }
 </style>
 
 <p class="emb-intro">
-  The ten most cited single-cell papers in <i>Nature</i> that contain a t-SNE or UMAP plot,
+  The twenty most cited single-cell papers in <i>Nature</i> that contain a t-SNE or UMAP plot,
   each shown with its flagship embedding. Where a paper has several, the one that shows the
   whole dataset is used. Each entry also says what the embedding was used for in that paper's
   analysis: whether it fed into decisions such as the number of clusters, helped generate
@@ -39,19 +46,82 @@ author_profile: true
   Research articles in <i>Nature</i> (the journal itself, not its sister journals) whose main subject is
   single-cell -omics data or a method built on it, and which show at least one t-SNE or UMAP of
   single cells in a main or Extended Data figure. Ranked by citation count from
-  <a href="https://openalex.org">OpenAlex</a>, retrieved 12 December 2026; counts from other
-  indexes differ, and ranks 6&ndash;10 are within about a hundred citations of each other.
+  <a href="https://openalex.org">OpenAlex</a>, retrieved 13 December 2026; counts from other
+  indexes differ, and several neighbouring ranks are only a few citations apart.
   The notes on each embedding's role are drawn from the paper's own methods, results text and figure
-  captions; where a paper is silent, the note says so and does not guess.
+  captions; where a paper is silent, the note says so and does not guess. For two papers the methods are
+  paywalled and the note rests on the captions alone.
   Figures are cropped from the cited papers and are the property of their authors and publisher.
 </p>
 
 {% assign papers = site.data.embedding_gallery | sort: "citations" | reverse %}
+{% assign n_display = 0 %}{% assign n_grouping = 0 %}{% assign n_filtering = 0 %}{% assign n_evidence = 0 %}{% assign n_unknown = 0 %}
+{% for p in papers %}
+  {% case p.use %}
+    {% when "display" %}{% assign n_display = n_display | plus: 1 %}
+    {% when "grouping" %}{% assign n_grouping = n_grouping | plus: 1 %}
+    {% when "filtering" %}{% assign n_filtering = n_filtering | plus: 1 %}
+    {% when "evidence" %}{% assign n_evidence = n_evidence | plus: 1 %}
+    {% else %}{% assign n_unknown = n_unknown | plus: 1 %}
+  {% endcase %}
+{% endfor %}
+{% assign n_pipeline = n_grouping | plus: n_filtering %}
+
+<div class="emb-sum">
+  <div class="emb-sum-title">How these papers use their plots</div>
+  <p>
+    Of the {{ papers.size }} papers, {{ n_display }} use the embedding strictly to display results reached by
+    other means, and {{ n_pipeline }} give it some part in the clustering pipeline: {{ n_grouping }} in deciding
+    which cell groups to merge, split or keep, and {{ n_filtering }} in deciding which cells to keep in the
+    first place. A further {{ n_evidence }} leave it out of the pipeline but argue a claim from it, and for
+    {{ n_unknown }} the methods could not be read.
+  </p>
+  <p>
+    In no paper whose methods could be read is the embedding the input to the main clustering. Clusters
+    are computed in principal-component or nearest-neighbour-graph space (or by BackSPIN or hierarchical
+    clustering), and the plot is drawn separately. Where the plot does enter the pipeline, it is at the
+    edges: as a tie-breaker when merging subclusters, as a canvas for manual revision of a hierarchy,
+    or as a way to spot and remove low-quality or contaminating cells.
+  </p>
+  {% assign cats = "display,grouping,filtering,evidence,unknown" | split: "," %}
+  {% for c in cats %}
+    {% assign n = 0 %}
+    {% capture names %}{% for p in papers %}{% if p.use == c %}{% if n > 0 %}, {% endif %}<a href="#emb-{{ forloop.index }}">{{ p.short }}</a>{% assign n = n | plus: 1 %}{% endif %}{% endfor %}{% endcapture %}
+    {% case c %}
+      {% when "display" %}
+        {% assign lab = "Strictly for visualization" %}
+        {% assign desc = "The paper reports no use of the plot beyond showing clusters, labels or covariates obtained by other means." %}
+      {% when "grouping" %}
+        {% assign lab = "Helped decide the cell groups" %}
+        {% assign desc = "Clusters were computed elsewhere, but the layout of the plot, or a visual inspection of it, entered a decision about which groups to merge, split or keep." %}
+      {% when "filtering" %}
+        {% assign lab = "Helped decide which cells to keep" %}
+        {% assign desc = "Low-quality or contaminating cells were identified on the plot, in two cases by clustering its coordinates directly, and removed before the main clustering." %}
+      {% when "evidence" %}
+        {% assign lab = "Read as evidence" %}
+        {% assign desc = "The plot has no part in the clustering, but a claim in the paper is argued from what it shows." %}
+      {% else %}
+        {% assign lab = "Not determined" %}
+        {% assign desc = "The methods are paywalled; the captions show the plot displaying clusters but do not say how they were computed." %}
+    {% endcase %}
+    {% if n > 0 %}
+    <div class="emb-sum-row">
+      <div class="emb-sum-n">{{ n }}</div>
+      <div><b>{{ lab }}.</b> {{ desc }}<br><span class="emb-sum-names">{{ names }}</span></div>
+    </div>
+    {% endif %}
+  {% endfor %}
+  <p class="emb-sum-foot">
+    In three papers the dependence appears to run the other way: the plot is built from data already
+    shaped by the clusters or labels it displays (Tasic 2018, Litviňuková 2020, Yao 2023), so its visual
+    separation is partly a consequence of the clustering and not independent support for it.
+  </p>
+</div>
 <ol class="emb-list">
 {% for p in papers %}
   {% assign thousands = p.citations | divided_by: 1000 %}
   {% assign remainder = p.citations | modulo: 1000 | prepend: "000" | slice: -3, 3 %}
-  <li class="emb-item">
+  <li class="emb-item" id="emb-{{ forloop.index }}">
     <div class="emb-head">
       <span class="emb-rank">{{ forloop.index }}.</span>
       <a class="emb-title" href="https://doi.org/{{ p.doi }}">{{ p.title }}</a>
