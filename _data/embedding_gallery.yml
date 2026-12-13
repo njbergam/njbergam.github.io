@@ -1,6 +1,8 @@
 # Flagship t-SNE / UMAP plots in highly cited single-cell papers.
 # Rendered by _pages/embeddings.html, which sorts entries by `citations` (descending),
-# so to add a paper just append an entry and drop its image in /images/embeddings/.
+# so to add a paper just append an entry and drop its image in /images/embeddings/,
+# plus a square thumbnail with the same name (as .jpg) in /images/embeddings/thumbs/
+# for the grid at the top of the page.
 #
 # citations : OpenAlex cited_by_count, retrieved 2026-12-13
 # method    : "t-SNE" or "UMAP"
