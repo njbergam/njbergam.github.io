@@ -14,7 +14,8 @@
 # eda       : blurb on its role in the analysis, from the paper's methods and text
 # short     : short name used in the summary at the top of the page
 # use       : category for that summary, one of
-#             grouping  - the plot entered a decision about which clusters or types to merge, split or keep
+#             grouping  - the plot entered a decision about which clusters or types to merge, split or keep,
+#                         or a clustering of embedding coordinates defined or checked the cell groups
 #             filtering - cells were removed, or filters chosen, on the basis of the plot
 #             evidence  - no role in clustering, but a claim is argued from the plot
 #             display   - no reported use beyond showing results reached by other means
@@ -339,15 +340,19 @@
   main_text: true
   cells: "8,530 T cells from 12 patients with colorectal cancer"
   description: "Left, the 20 T cell clusters (8 CD8+ and 12 CD4+); right, the same map with clonal T cells highlighted."
-  role: "Not determined"
+  role: "Clustered in secondary analyses"
   eda: >-
-    The methods are paywalled and no open copy was accessible, so this note rests on the figure
-    captions alone. They show the t-SNE being used to display the 20 clusters, to mark which cells belong
-    to expanded T cell clones, and to compare the labels produced by three clustering methods (SC3, Seurat
-    and sscClust; Extended Data Fig. 3f). Whether the embedding entered the clustering itself cannot be
-    told from the captions.
+    The 20 clusters come from SC3 consensus clustering of the most variable genes (k-means on
+    graph-Laplacian eigenvectors of Spearman distances, then hierarchical clustering of the consensus
+    matrix), applied again within each cluster to find subclusters. The number of clusters and of genes
+    was chosen from silhouette values, consensus matrices and cluster-specific genes, and the t-SNE is
+    described as “used for clustering visualization”. A t-SNE does enter the analysis elsewhere, though.
+    To check the clusters, the authors re-clustered the data with sscClust, which finds density peaks in
+    a t-SNE of the top principal components (Extended Data Fig. 3f, g), and the same method defines the
+    clusters of the pooled colorectal, liver and lung cancer data compared in Fig. 3a. Its thresholds
+    were set from the clustering method's own decision plot, not from the embedding.
   short: "Zhang 2018"
-  use: "unknown"
+  use: "grouping"
   image: "15-zhang-2018.png"
 
 - title: "A high-resolution transcriptomic and spatial atlas of cell types in the whole mouse brain"
@@ -405,16 +410,19 @@
   main_text: true
   cells: "2,966 microglia from embryonic, juvenile and adult mice"
   description: "All cells, coloured by cluster (ten major and three minor)."
-  role: "Not determined"
+  role: "Cited as evidence"
   eda: >-
-    The methods are paywalled and no open copy was accessible, so this note rests on the figure
-    captions alone. They use the t-SNE to display the 13 clusters and to map gene expression, and they
-    treat its two visible “clouds” as populations in their own right: one is described as embryonic
-    microglia and the other as juvenile and adult microglia, and a later panel is organized by cloud. How
-    the clusters were computed, and whether the embedding played a part, cannot be told from the
-    captions.
+    Cells were “analysed using the RaceID algorithm and finally depicted” in t-SNE plots: the clusters
+    come from RaceID's unsupervised clustering (RaceID2 for the human cells), and the only filter on
+    clusters in the methods is size, keeping those of more than ten cells (fifteen for human). The
+    methods give no parameters for the clustering and do not describe the t-SNE. The text does argue
+    from the plot. It reads the two “clouds” of Fig. 1a as clearly segregating embryonic from postnatal
+    microglia, describes an Extended Data panel cloud by cloud, and places the multiple-sclerosis-associated
+    human clusters “clearly separated from the homeostatic clouds”. In the discussion, the authors add
+    that the homeostatic subpopulations appeared as “a transcriptional continuum”, not as distinct
+    clusters.
   short: "Masuda 2019"
-  use: "unknown"
+  use: "evidence"
   image: "18-masuda-2019.png"
 
 - title: "A single-cell transcriptomic atlas characterizes ageing tissues in the mouse"

@@ -2,10 +2,14 @@
 layout: archive
 title: "Flagship t-SNE/UMAP plots in single-cell papers"
 permalink: /embeddings/
-author_profile: true
+author_profile: false
 ---
 
 <style>
+  /* No author sidebar on this page, so let the content take the full width of the page. */
+  #main > .archive { float: none; width: auto; margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; }
+  /* Text above the list keeps a comfortable reading width; the entries below use the full width. */
+  .emb-grid-wrap, .emb-intro, .emb-method, .emb-sum { max-width: 55em; }
   .emb-intro { margin-bottom: 1.5em; }
   .emb-grid-wrap { margin: 0 0 2em; }
   .emb-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px 8px; }
@@ -19,16 +23,28 @@ author_profile: true
   @media (max-width: 420px) { .emb-grid { grid-template-columns: repeat(2, 1fr); } }
   .emb-method { font-size: 0.85em; color: #555; margin: 0 0 2em; }
   .emb-list { list-style: none; margin: 0; padding: 0; }
-  .emb-item { margin: 0 0 3em; padding: 0 0 2.5em; border-bottom: 1px solid #e5e5e5; }
+  /* One entry: on narrow screens title, plot and text stack; on wide screens the plot sits on the
+     left and the title and text run down the right. */
+  .emb-item { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "fig" "body";
+              margin: 0 0 3em; padding: 0 0 2.5em; border-bottom: 1px solid #e5e5e5; }
   .emb-item:last-child { border-bottom: 0; }
+  .emb-headwrap { grid-area: head; }
+  .emb-fig { grid-area: fig; margin: 0; text-align: center; }
+  .emb-body { grid-area: body; }
   .emb-head { display: flex; gap: 0.6em; align-items: baseline; line-height: 1.3; }
   .emb-rank { flex: none; min-width: 1.4em; font-weight: bold; color: #888; font-variant-numeric: tabular-nums; }
   .emb-title { font-weight: bold; }
   .emb-meta { margin: 0.3em 0 0.9em 2em; font-size: 0.85em; color: #555; }
-  .emb-fig { margin: 0; text-align: center; }
   .emb-fig a { display: inline-block; max-width: 100%; }
   .emb-fig img { display: block; max-width: 100%; max-height: 560px; width: auto; height: auto; border: 1px solid #e5e5e5; background: #fff; }
   .emb-cap { margin: 0.8em 0 0; font-size: 0.85em; line-height: 1.5; text-align: left; }
+  @media (min-width: 57.8125em) {
+    .emb-item { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-template-rows: auto 1fr;
+                grid-template-areas: "fig head" "fig body"; column-gap: 2.5em; }
+    /* The plot stays in view while the text beside it is read. */
+    .emb-fig { align-self: start; position: sticky; top: 1em; }
+    .emb-cap { margin-top: 0; }
+  }
   .emb-tag { display: inline-block; padding: 0 0.5em; margin-right: 0.3em; border: 1px solid #999; border-radius: 3px; font-size: 0.9em; white-space: nowrap; }
   .emb-tag--ed { border-style: dashed; color: #555; }
   .emb-note { color: #555; }
@@ -76,8 +92,7 @@ author_profile: true
   <a href="https://openalex.org">OpenAlex</a>, retrieved 13 December 2026; counts from other
   indexes differ, and several neighbouring ranks are only a few citations apart.
   The notes on each embedding's role are drawn from the paper's own methods, results text and figure
-  captions; where a paper is silent, the note says so and does not guess. For two papers the methods are
-  paywalled and the note rests on the captions alone.
+  captions; where a paper is silent, the note says so and does not guess.
   Figures are cropped from the cited papers and are the property of their authors and publisher.
 </p>
 
@@ -99,16 +114,17 @@ author_profile: true
   <p>
     Of the {{ papers.size }} papers, {{ n_display }} use the embedding strictly to display results reached by
     other means, and {{ n_pipeline }} give it some part in the clustering pipeline: {{ n_grouping }} in deciding
-    which cell groups to merge, split or keep, and {{ n_filtering }} in deciding which cells to keep in the
-    first place. A further {{ n_evidence }} leave it out of the pipeline but argue a claim from it, and for
-    {{ n_unknown }} the methods could not be read.
+    the cell groups, and {{ n_filtering }} in deciding which cells to keep in the first place. A further
+    {{ n_evidence }} leave it out of the pipeline but argue a claim from it{% if n_unknown > 0 %}, and for
+    {{ n_unknown }} the methods could not be read{% endif %}.
   </p>
   <p>
-    In no paper whose methods could be read is the embedding the input to the main clustering. Clusters
-    are computed in principal-component or nearest-neighbour-graph space (or by BackSPIN or hierarchical
-    clustering), and the plot is drawn separately. Where the plot does enter the pipeline, it is at the
-    edges: as a tie-breaker when merging subclusters, as a canvas for manual revision of a hierarchy,
-    or as a way to spot and remove low-quality or contaminating cells.
+    In no paper{% if n_unknown > 0 %} whose methods could be read{% endif %} is the embedding the input to the
+    main clustering. Clusters are computed in principal-component or nearest-neighbour-graph space (or by
+    BackSPIN, SC3, RaceID or hierarchical clustering), and the plot is drawn separately. Where an embedding
+    does enter the pipeline, it is at the edges: as a tie-breaker when merging subclusters, as a canvas for
+    manual revision of a hierarchy, as the space for a secondary clustering that checks the main one, or as
+    a way to spot and remove low-quality or contaminating cells.
   </p>
   {% assign cats = "display,grouping,filtering,evidence,unknown" | split: "," %}
   {% for c in cats %}
@@ -120,7 +136,7 @@ author_profile: true
         {% assign desc = "The paper reports no use of the plot beyond showing clusters, labels or covariates obtained by other means." %}
       {% when "grouping" %}
         {% assign lab = "Helped decide the cell groups" %}
-        {% assign desc = "Clusters were computed elsewhere, but the layout of the plot, or a visual inspection of it, entered a decision about which groups to merge, split or keep." %}
+        {% assign desc = "The main clusters were computed elsewhere, but the embedding entered a decision about the cell groups: which to merge, split or keep, or, in one paper, how to group cells in a cross-check and a pooled analysis, by clustering t-SNE coordinates directly." %}
       {% when "filtering" %}
         {% assign lab = "Helped decide which cells to keep" %}
         {% assign desc = "Low-quality or contaminating cells were identified on the plot, in two cases by clustering its coordinates directly, and removed before the main clustering." %}
@@ -149,34 +165,38 @@ author_profile: true
   {% assign thousands = p.citations | divided_by: 1000 %}
   {% assign remainder = p.citations | modulo: 1000 | prepend: "000" | slice: -3, 3 %}
   <li class="emb-item" id="emb-{{ forloop.index }}">
-    <div class="emb-head">
-      <span class="emb-rank">{{ forloop.index }}.</span>
-      <a class="emb-title" href="https://doi.org/{{ p.doi }}">{{ p.title }}</a>
-    </div>
-    <div class="emb-meta">
-      {{ p.authors }}. {{ p.ref }}.
-      {% if thousands > 0 %}{{ thousands }},{{ remainder }}{% else %}{{ p.citations }}{% endif %} citations.
+    <div class="emb-headwrap">
+      <div class="emb-head">
+        <span class="emb-rank">{{ forloop.index }}.</span>
+        <a class="emb-title" href="https://doi.org/{{ p.doi }}">{{ p.title }}</a>
+      </div>
+      <div class="emb-meta">
+        {{ p.authors }}. {{ p.ref }}.
+        {% if thousands > 0 %}{{ thousands }},{{ remainder }}{% else %}{{ p.citations }}{% endif %} citations.
+      </div>
     </div>
     <figure class="emb-fig">
       <a href="{{ site.baseurl }}/images/embeddings/{{ p.image }}">
         <img src="{{ site.baseurl }}/images/embeddings/{{ p.image }}" loading="lazy"
              alt="{{ p.method }} plot from {{ p.figure }} of {{ p.title | escape }}">
       </a>
-      <figcaption class="emb-cap">
+    </figure>
+    <div class="emb-body">
+      <p class="emb-cap">
         <span class="emb-tag">{{ p.method }}</span>
         {% unless p.main_text %}<span class="emb-tag emb-tag--ed">Extended Data only</span>{% endunless %}
         <b>{{ p.figure }}.</b>
         {{ p.description }}
         Embedded: {{ p.cells }}.
         {% if p.note %}<span class="emb-note">{{ p.note }}</span>{% endif %}
-      </figcaption>
-    </figure>
-    {% if p.eda %}
-    <p class="emb-role">
-      <span class="emb-role-label">Role in the analysis{% if p.role %}: {{ p.role | downcase }}{% endif %}.</span>
-      {{ p.eda }}
-    </p>
-    {% endif %}
+      </p>
+      {% if p.eda %}
+      <p class="emb-role">
+        <span class="emb-role-label">Role in the analysis{% if p.role %}: {{ p.role | downcase }}{% endif %}.</span>
+        {{ p.eda }}
+      </p>
+      {% endif %}
+    </div>
   </li>
 {% endfor %}
 </ol>
