@@ -57,6 +57,59 @@ author_profile: false
   .emb-sum-n { flex: none; width: 1.8em; font-size: 1.5em; font-weight: bold; line-height: 1.1; text-align: right; color: #666; font-variant-numeric: tabular-nums; }
   .emb-sum-names { color: #555; }
   .emb-sum-foot { margin: 0.9em 0 0 !important; padding-top: 0.8em; border-top: 1px solid #eee; }
+  /* Census of all single-cell papers: dot chart with switchable groupings. */
+  .cen { margin: 0 0 3em; padding: 0 0 2.5em; border-bottom: 1px solid #e5e5e5; }
+  .cen-title { margin: 0 0 0.6em; font-size: 1.25em; }
+  .cen-lede, .cen-hint, .cen-note, .cen-method { max-width: 55em; }
+  .cen-lede { margin: 0 0 1.4em; line-height: 1.55; }
+  .cen-n { float: left; margin: 0.05em 0.3em 0 0; font-size: 3.2em; font-weight: bold; line-height: 0.9; font-variant-numeric: tabular-nums; }
+  .cen-bar { display: flex; flex-wrap: wrap; gap: 0.8em 2em; align-items: center; justify-content: space-between; margin: 0 0 1em; clear: both; }
+  .cen-tabs { display: flex; flex-wrap: wrap; gap: 0.35em; align-items: center; }
+  .cen-tabs-label { margin-right: 0.3em; font-size: 0.8em; color: #666; }
+  .cen-tab { padding: 0.3em 0.8em; border: 1px solid #ccc; border-radius: 4px; background: #fff; color: #333;
+             font: inherit; font-size: 0.8em; line-height: 1.4; cursor: pointer; }
+  .cen-tab:hover { border-color: #888; }
+  .cen-tab:focus-visible { outline: 2px solid #257de0; outline-offset: 2px; }
+  .cen-tab[aria-pressed="true"] { background: #333; border-color: #333; color: #fff; }
+  .cen-legend { display: flex; flex-wrap: wrap; gap: 0.4em 1.2em; font-size: 0.8em; color: #444; }
+  .cen-key { display: inline-flex; align-items: center; gap: 0.4em; cursor: default; }
+  .cen-key b { font-weight: normal; color: #888; font-variant-numeric: tabular-nums; }
+  .cen-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; }
+  .cen-dot--t { background: #257de0; }
+  .cen-dot--u { background: #f47230; }
+  .cen-dot--ring { box-sizing: border-box; border: 1.5px solid #777; background: #fff; }
+  .cen-plot { position: relative; width: 100%; }
+  .cen-canvas { display: block; touch-action: manipulation; }
+  .cen-labels { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+  .cen-labels--in { opacity: 1; transition: opacity 0.5s ease 0.35s; }
+  @media (prefers-reduced-motion: reduce) { .cen-labels--in { transition: none; } }
+  .cen-lab { position: absolute; box-sizing: border-box; padding: 0 2px; font-size: 0.72em; line-height: 1.25; color: #444; text-align: center; }
+  .cen-lab-count { color: #666; font-variant-numeric: tabular-nums; }
+  .cen-lab-row { text-align: left; font-weight: bold; color: #333; white-space: pre; }
+  .cen-lab--muted { color: #888; }
+  .cen-tip { position: absolute; z-index: 5; box-sizing: border-box; width: min(22em, 90%); padding: 0.7em 0.85em;
+             background: #fff; border: 1px solid #ccc; border-radius: 4px; box-shadow: 0 2px 10px rgba(0,0,0,0.12);
+             font-size: 0.75em; line-height: 1.45; color: #333; pointer-events: none; }
+  .cen-tip-meta { display: flex; align-items: center; gap: 0.45em; color: #666; }
+  .cen-tip-key { flex: none; box-sizing: border-box; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid; }
+  .cen-tip-key--ring { background: #fff; }
+  .cen-tip-title { margin: 0.35em 0 0.2em; font-weight: bold; color: #111; }
+  .cen-tip-sub { color: #555; }
+  .cen-tip-role { margin-top: 0.45em; padding-top: 0.45em; border-top: 1px solid #eee; }
+  .cen-hint { margin: 0.8em 0 1.2em; font-size: 0.8em; color: #666; }
+  .cen-note { font-size: 0.85em; line-height: 1.55; }
+  .cen-note p { margin: 0 0 1em; }
+  .cen-defs { display: grid; grid-template-columns: repeat(auto-fill, minmax(16em, 1fr)); gap: 0.8em 1.5em; margin: 0 0 1.2em; }
+  .cen-defs dt { font-weight: bold; }
+  .cen-defs dd { margin: 0.15em 0 0; color: #555; }
+  .cen-method, .cen-table-wrap { margin: 1em 0 0; font-size: 0.85em; line-height: 1.55; }
+  .cen-method summary, .cen-table-wrap summary { cursor: pointer; font-weight: bold; }
+  .cen-method p { margin: 0.7em 0 0; }
+  .cen-table-scroll { max-height: 32em; overflow: auto; margin-top: 0.7em; border: 1px solid #e5e5e5; }
+  .cen-table { width: 100%; margin: 0; border-collapse: collapse; font-size: 0.95em; }
+  .cen-table th { position: sticky; top: 0; background: #f7f7f7; text-align: left; white-space: nowrap; }
+  .cen-table th, .cen-table td { padding: 0.35em 0.6em; border-bottom: 1px solid #eee; vertical-align: top; }
+  .cen-table td.cen-num { text-align: right; font-variant-numeric: tabular-nums; }
 </style>
 
 {% assign papers = site.data.embedding_gallery | sort: "citations" | reverse %}
@@ -81,7 +134,9 @@ author_profile: false
   each shown with its flagship embedding. Where a paper has several, the one that shows the
   whole dataset is used. Each entry also says what the embedding was used for in that paper's
   analysis: whether it fed into decisions such as the number of clusters, helped generate
-  hypotheses, or was there to display results reached by other means.
+  hypotheses, or was there to display results reached by other means. After the summary, a
+  <a href="#census">census of every single-cell paper</a> in <i>Nature</i>, <i>Science</i> and <i>Cell</i> with such a
+  plot puts the twenty in context.
 </p>
 
 <p class="emb-method">
@@ -160,6 +215,386 @@ author_profile: false
     separation is partly a consequence of the clustering and not independent support for it.
   </p>
 </div>
+{% assign cm = site.data.embedding_census.meta %}
+<section class="cen" id="census" aria-labelledby="census-title">
+  <h2 class="cen-title" id="census-title">Every single-cell paper in <i>Nature</i>, <i>Science</i> and <i>Cell</i></h2>
+  <p class="cen-lede">
+    <span class="cen-n">{{ cm.n }}</span>
+    single-cell research papers published in the three journals from {{ cm.year_min }} to {{ cm.year_max }}
+    show a t-SNE or UMAP of their cells. That count covers the {{ cm.checked_fmt }} of {{ cm.candidates_fmt }}
+    single-cell papers whose text or figure legends could be read. The other {{ cm.unchecked }}
+    ({{ cm.unchecked_by_journal.Cell }} in <i>Cell</i>, {{ cm.unchecked_by_journal.Science }} in <i>Science</i>{% if cm.unchecked_by_journal.Nature %}, {{ cm.unchecked_by_journal.Nature }} in <i>Nature</i>{% endif %})
+    are not openly available. At the rate seen in papers from the same journal and years,
+    about {{ cm.estimate_extra }} of them would also qualify, for roughly
+    {{ cm.estimate_total_round }} in all.
+  </p>
+
+  <div class="cen-bar">
+    <div class="cen-tabs" role="group" aria-label="Group the papers by">
+      <span class="cen-tabs-label">Group by</span>
+      <button type="button" class="cen-tab" data-by="role" aria-pressed="true">Role in the analysis</button>
+      <button type="button" class="cen-tab" data-by="year" aria-pressed="false">Year</button>
+      <button type="button" class="cen-tab" data-by="topic" aria-pressed="false">Topic</button>
+      <button type="button" class="cen-tab" data-by="cites" aria-pressed="false">Citations</button>
+    </div>
+    <div class="cen-legend" aria-label="Legend">
+      <span class="cen-key" data-m="t"><span class="cen-dot cen-dot--t"></span>t-SNE <b>{{ cm.methods.t }}</b></span>
+      <span class="cen-key" data-m="u"><span class="cen-dot cen-dot--u"></span>UMAP <b>{{ cm.methods.u }}</b></span>
+      <span class="cen-key cen-key--ed" data-m="ed"><span class="cen-dot cen-dot--ring"></span>Extended Data or supplement only <b>{{ cm.ed_only }}</b></span>
+    </div>
+  </div>
+
+  <div class="cen-plot" id="cen-plot">
+    <canvas class="cen-canvas" role="img"
+            aria-label="Dot chart of {{ cm.n }} papers, one dot per paper, coloured by t-SNE or UMAP and grouped by the selected category. The table below lists the same papers."></canvas>
+    <div class="cen-labels" aria-hidden="true"></div>
+    <div class="cen-tip" role="tooltip" hidden></div>
+  </div>
+  <p class="cen-hint">One dot per paper, coloured by the method of its main embedding (the one in the first figure that shows one).
+    Point at a dot for the paper and the reason for its classification; select it to open the paper.</p>
+
+  <div class="cen-note" data-for="role">
+    <dl class="cen-defs">
+      <div><dt>Strictly for visualization</dt><dd>Shows clusters, labels or expression computed by other means; no other use reported.</dd></div>
+      <div><dt>Read as evidence</dt><dd>No part in the computations, but a claim is argued from what the plot shows: a continuum, an overlap of conditions or batches, a separate island.</dd></div>
+      <div><dt>Fed into further computation</dt><dd>Pseudotime, trajectories, densities or neighbourhood statistics computed from the embedding’s coordinates (for example Monocle&nbsp;3 or Slingshot run on the UMAP).</dd></div>
+      <div><dt>Helped decide which cells to keep</dt><dd>Contaminating, doublet or low-quality cells identified on the plot and removed, or a subset selected by its position.</dd></div>
+      <div><dt>Helped decide the cell groups</dt><dd>Clusters computed on the embedding’s coordinates (DBSCAN, k-means, HDBSCAN…), drawn or annotated by hand on it, or merged and split by how they look on it.</dd></div>
+      <div><dt>Not determined</dt><dd>Methods not available to read (paywalled <i>Nature</i> papers, <i>Science</i> methods kept in a supplement) and nothing in the text shows a use beyond display.</dd></div>
+    </dl>
+    <p>
+      Where a paper uses its embedding in several ways it is counted once, under its most involved use;
+      the columns run from least to most involved. Of the {{ cm.methods_readable }} papers whose methods could be read,
+      {{ cm.roles.display }} use the embedding strictly for display, {{ cm.roles.evidence }} also argue from it,
+      {{ cm.roles.computed }} compute further results from its coordinates, and
+      {{ cm.roles.grouping | plus: cm.roles.filtering }} let it shape the cells analysed:
+      {{ cm.roles.grouping }} the groups and {{ cm.roles.filtering }} which cells to keep.
+    </p>
+  </div>
+  <div class="cen-note" data-for="year" hidden>
+    <p>Year of publication. UMAP first appears in {{ cm.umap_first }} and is the more common choice from {{ cm.umap_majority }} on.
+      {{ cm.year_max }} runs to {{ cm.retrieved }}.</p>
+  </div>
+  <div class="cen-note" data-for="topic" hidden>
+    <p>Each paper is given one main topic from its title and abstract. A paper whose main contribution is a new
+      assay or algorithm counts as methods, and anything centred on cancer counts as cancer, including
+      tumour immunology.</p>
+  </div>
+  <div class="cen-note" data-for="cites" hidden>
+    <p>Citations from <a href="https://openalex.org">OpenAlex</a>, retrieved {{ cm.retrieved }}. Recent papers
+      have had less time to collect them.</p>
+  </div>
+
+  <details class="cen-method">
+    <summary>How the census was made</summary>
+    <p>
+      <b>Candidates.</b> Research articles in <i>Nature</i>, <i>Science</i> and <i>Cell</i> from 2013 to 2026 whose
+      title or abstract, as indexed by PubMed, names single-cell data (single-cell, single-nucleus, scRNA-seq,
+      single cells, individual cells, mass cytometry, Drop-seq, CITE-seq, MERFISH, spatial transcriptomics and similar
+      terms): {{ cm.candidates_fmt }} papers after removing reviews, commentary and corrections, found through
+      <a href="https://europepmc.org">Europe PMC</a>.
+    </p>
+    <p>
+      <b>Inclusion.</b> A paper counts if one of its figure legends, in the main text or Extended Data, describes a
+      t-SNE or UMAP (including viSNE, opt-SNE and FIt-SNE) of single cells or nuclei. Legends and methods were read
+      from the full text in PubMed Central where available, and otherwise from the figure pages on nature.com, which
+      show <i>Nature</i>’s legends even for paywalled papers. {{ cm.excluded }} papers whose only embeddings were of
+      something else (genes, samples, spatial spots) were left out. <i>Science</i> keeps its supplementary figures in a
+      separate file, so a <i>Science</i> paper with an embedding only there is missed.
+    </p>
+    <p>
+      <b>Roles and topics</b> were assigned by Claude, an AI model, following a written rubric. For each paper it read
+      the passages that mention the embedding: the methods, the results text and the figure legends. A second reading
+      went over the full sentences of every paper whose passages used words such as removed, merged, doublet,
+      inspection or DBSCAN, and every call of the two most involved roles was checked again. The
+      {{ cm.gallery_compared }} papers in the gallery below that the census includes and whose methods could be read
+      were classified by hand first, from the whole paper. The census’s reading of the excerpts agreed with
+      {{ cm.gallery_agree }} of them. Of the other two, one was credited with a computation on its embedding but not
+      with the part the embedding played in deciding its subclusters, and one display-only paper was read as arguing
+      from its plot. Treat the counts as approximate. For the gallery papers, the hand-checked roles are used here in
+      place of the census’s own.
+    </p>
+    <p>
+      <b>The estimate</b> of qualifying papers among those that could not be read applies the share of qualifying
+      papers among readable ones from the same journal and period (2013–17, 2018–20, 2021–23, 2024–26). Whether a
+      paper is openly available depends mostly on its funding, but the estimate assumes it is unrelated to the plots
+      it contains.
+    </p>
+  </details>
+
+  <details class="cen-table-wrap" id="cen-table">
+    <summary>All {{ cm.n }} papers as a table</summary>
+    <div class="cen-table-scroll"><table class="cen-table">
+      <thead><tr><th scope="col">Paper</th><th scope="col">Journal</th><th scope="col">Year</th><th scope="col">Citations</th><th scope="col">Method</th><th scope="col">Role</th><th scope="col">Topic</th></tr></thead>
+      <tbody></tbody>
+    </table></div>
+  </details>
+</section>
+
+<script>
+(function () {
+  "use strict";
+  var RAW = {{ site.data.embedding_census | jsonify }};
+  var P = RAW.papers.map(function (a) {
+    return { key: a[0], title: a[1], author: a[2], journal: a[3], year: a[4], cites: a[5], method: a[6],
+             ed: a[7], role: a[8], topic: a[9], why: a[10], doi: a[11], gallery: a[12] };
+  });
+  var JOURNAL = { N: "Nature", S: "Science", C: "Cell" };
+  var METHOD = { t: "t-SNE", u: "UMAP" };
+  var COLOR = { t: "#257de0", u: "#f47230" };
+  var ROLES = [["display", "Strictly for visualization"], ["evidence", "Read as evidence"],
+               ["computed", "Fed into further computation"], ["filtering", "Helped decide which cells to keep"],
+               ["grouping", "Helped decide the cell groups"], ["unknown", "Not determined"]];
+  var TOPICS = [["neuro", "Nervous system"], ["immuno", "Immunity & infection"], ["cancer", "Cancer"],
+                ["dev", "Development & stem cells"], ["organ", "Other organs & physiology"],
+                ["atlas", "Atlases & evolution"], ["methods", "Methods & tools"]];
+  var CITES = [[0, 50, "Under 50"], [50, 100, "50–99"], [100, 250, "100–249"], [250, 500, "250–499"],
+               [500, 1000, "500–999"], [1000, 2500, "1,000–2,499"], [2500, Infinity, "2,500+"]];
+  var years = [];
+  for (var y = RAW.meta.year_min; y <= RAW.meta.year_max; y++) years.push(y);
+  var label = function (list, k) { for (var i = 0; i < list.length; i++) if (list[i][0] === k) return list[i][1]; return k; };
+  var citeBin = function (c) { for (var i = 0; i < CITES.length; i++) if (c >= CITES[i][0] && c < CITES[i][1]) return i; return 0; };
+  var BY = {
+    role:  { keys: ROLES.map(function (r) { return r[0]; }),  names: ROLES.map(function (r) { return r[1]; }),  of: function (p) { return p.role; } },
+    year:  { keys: years, names: years.map(String), of: function (p) { return p.year; } },
+    topic: { keys: TOPICS.map(function (r) { return r[0]; }), names: TOPICS.map(function (r) { return r[1]; }), of: function (p) { return p.topic; } },
+    cites: { keys: CITES.map(function (r, i) { return i; }),   names: CITES.map(function (r) { return r[2]; }),  of: function (p) { return citeBin(p.cites); } }
+  };
+  var fmt = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); };
+
+  var plot = document.getElementById("cen-plot");
+  var canvas = plot.querySelector("canvas");
+  var ctx = canvas.getContext("2d");
+  var labelLayer = plot.querySelector(".cen-labels");
+  var tip = plot.querySelector(".cen-tip");
+  var tabs = Array.prototype.slice.call(document.querySelectorAll("#census .cen-tab"));
+  var notes = Array.prototype.slice.call(document.querySelectorAll("#census .cen-note"));
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  var state = { by: "role", W: 0, H: 0, R: 3.5, pitch: 9, hover: null, focusM: null, anim: null };
+  P.forEach(function (p) { p.x = p.y = p.tx = p.ty = 0; });
+
+  // Lay out one bucketing: columns of dots stacked up from a baseline (wide screens),
+  // or blocks of rows one under another (narrow screens).
+  function layout(by, W) {
+    var B = BY[by], k = B.keys.length, pitch = state.pitch, R = state.R;
+    var groups = B.keys.map(function (key, i) { return { key: key, name: B.names[i], items: [] }; });
+    var index = {}; B.keys.forEach(function (key, i) { index[key] = i; });
+    P.forEach(function (p) { var i = index[B.of(p)]; if (i !== undefined) groups[i].items.push(p); });
+    groups.forEach(function (g) {
+      g.items.sort(function (a, b) {
+        if (a.method !== b.method) return a.method === "t" ? -1 : 1;
+        if (by !== "year" && a.year !== b.year) return a.year - b.year;
+        return b.cites - a.cites;
+      });
+    });
+    var pos = [], labels = [], H;
+    if (W >= 620) {
+      var gut = W < 900 ? 10 : 18, colW = (W - gut * (k - 1)) / k;
+      var per = Math.max(1, Math.floor(colW / pitch));
+      var maxRows = 0;
+      groups.forEach(function (g) { maxRows = Math.max(maxRows, Math.ceil(g.items.length / per)); });
+      var top = 22, base = top + maxRows * pitch, labelH = by === "year" ? 26 : 56;
+      H = base + labelH;
+      groups.forEach(function (g, gi) {
+        var x0 = gi * (colW + gut), used = Math.min(per, Math.max(g.items.length, 1)) * pitch;
+        var off = x0 + (colW - Math.min(per, g.items.length || 1) * pitch) / 2;
+        g.items.forEach(function (p, i) {
+          pos.push([p, off + (i % per) * pitch + pitch / 2, base - Math.floor(i / per) * pitch - pitch / 2]);
+        });
+        var rows = Math.ceil(g.items.length / per);
+        labels.push({ cls: "cen-lab-name" + (g.key === "unknown" ? " cen-lab--muted" : ""), text: g.name, x: x0, y: base + 8, w: colW });
+        labels.push({ cls: "cen-lab-count", text: fmt(g.items.length), x: x0, y: base - rows * pitch - 18, w: colW });
+      });
+      return { pos: pos, labels: labels, H: H, base: base, W: W };
+    }
+    var perRow = Math.max(1, Math.floor(W / pitch)), yc = 0;
+    groups.forEach(function (g) {
+      labels.push({ cls: "cen-lab-row" + (g.key === "unknown" ? " cen-lab--muted" : ""), text: g.name + "  " + fmt(g.items.length), x: 0, y: yc, w: W });
+      yc += 22;
+      g.items.forEach(function (p, i) { pos.push([p, (i % perRow) * pitch + pitch / 2, yc + Math.floor(i / perRow) * pitch + pitch / 2]); });
+      yc += Math.ceil(g.items.length / perRow) * pitch + 14;
+    });
+    return { pos: pos, labels: labels, H: yc, W: W };
+  }
+
+  function sizeFor(W) {
+    // Dots of at least 7px where there is room; smaller only on very narrow screens.
+    state.pitch = W >= 900 ? 9 : W >= 620 ? 8 : 7;
+    state.R = state.pitch / 2 - 1;
+  }
+
+  function apply(by, animate) {
+    var W = plot.clientWidth;
+    sizeFor(W);
+    // Columns: keep the plot the same height for every grouping, so the page does not jump.
+    // Stacked rows (narrow screens): fit the grouping shown, but stay tall enough during a
+    // transition for dots coming from further down, and shrink once they have arrived.
+    var L = layout(by, W), H = 0, finalH = 0, cols = W >= 620;
+    if (cols) Object.keys(BY).forEach(function (b) { H = Math.max(H, layout(b, W).H); });
+    else H = animate && !reduce ? Math.max(L.H, state.H || 0) : L.H;
+    finalH = cols ? H : L.H;
+    var shiftY = cols ? H - L.H : 0;
+    state.W = W;
+    resize(H);
+    L.pos.forEach(function (q) {
+      var p = q[0];
+      p.fx = p.x; p.fy = p.y; p.tx = q[1]; p.ty = q[2] + shiftY;
+      p.delay = animate ? 260 * (p.tx / W) + 60 * Math.random() : 0;
+    });
+    drawLabels(L.labels, shiftY);
+    if (!animate || reduce) {
+      P.forEach(function (p) { p.x = p.tx; p.y = p.ty; });
+      draw(); return;
+    }
+    var t0 = null, dur = 750;
+    if (state.anim) cancelAnimationFrame(state.anim);
+    var ease = function (t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; };
+    var step = function (ts) {
+      if (t0 === null) t0 = ts;
+      var done = true;
+      P.forEach(function (p) {
+        var t = Math.min(1, Math.max(0, (ts - t0 - p.delay) / dur));
+        if (t < 1) done = false;
+        var e = ease(t);
+        p.x = p.fx + (p.tx - p.fx) * e; p.y = p.fy + (p.ty - p.fy) * e;
+      });
+      draw();
+      state.anim = done ? null : requestAnimationFrame(step);
+      if (done && finalH !== state.H) resize(finalH);
+    };
+    state.anim = requestAnimationFrame(step);
+  }
+
+  function resize(H) {
+    var dpr = window.devicePixelRatio || 1;
+    state.H = H;
+    canvas.width = Math.round(state.W * dpr); canvas.height = Math.round(H * dpr);
+    canvas.style.width = state.W + "px"; canvas.style.height = H + "px";
+    plot.style.height = H + "px";
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    draw();
+  }
+
+  function drawLabels(labels, shiftY) {
+    labelLayer.textContent = "";
+    labels.forEach(function (l) {
+      var el = document.createElement("div");
+      el.className = "cen-lab " + l.cls;
+      el.textContent = l.text;
+      el.style.left = l.x + "px"; el.style.top = (l.y + shiftY) + "px"; el.style.width = l.w + "px";
+      labelLayer.appendChild(el);
+    });
+    labelLayer.classList.remove("cen-labels--in");
+    void labelLayer.offsetWidth;
+    labelLayer.classList.add("cen-labels--in");
+  }
+
+  function draw() {
+    var R = state.R;
+    ctx.clearRect(0, 0, state.W, state.H);
+    P.forEach(function (p) {
+      var dim = state.focusM && !(state.focusM === p.method || (state.focusM === "ed" && p.ed));
+      ctx.globalAlpha = dim ? 0.15 : 1;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.ed ? R - 0.75 : R, 0, 2 * Math.PI);
+      if (p.ed) { ctx.fillStyle = "#fff"; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = COLOR[p.method]; ctx.stroke(); }
+      else { ctx.fillStyle = COLOR[p.method]; ctx.fill(); }
+    });
+    ctx.globalAlpha = 1;
+    if (state.hover) {
+      var h = state.hover;
+      ctx.beginPath(); ctx.arc(h.x, h.y, R + 2.5, 0, 2 * Math.PI);
+      ctx.lineWidth = 2; ctx.strokeStyle = "#222"; ctx.stroke();
+    }
+  }
+
+  function nearest(mx, my) {
+    var best = null, bd = state.pitch * state.pitch * 1.2;
+    P.forEach(function (p) {
+      var dx = p.x - mx, dy = p.y - my, d2 = dx * dx + dy * dy;
+      if (d2 < bd) { bd = d2; best = p; }
+    });
+    return best;
+  }
+
+  function row(parent, cls, text) {
+    var el = document.createElement("div"); el.className = cls; el.textContent = text; parent.appendChild(el); return el;
+  }
+
+  function showTip(p, mx, my) {
+    tip.textContent = "";
+    var m = row(tip, "cen-tip-meta", "");
+    var key = document.createElement("span"); key.className = "cen-tip-key" + (p.ed ? " cen-tip-key--ring" : "");
+    key.style.borderColor = COLOR[p.method]; if (!p.ed) key.style.background = COLOR[p.method];
+    m.appendChild(key);
+    m.appendChild(document.createTextNode(METHOD[p.method] + (p.ed ? ", Extended Data or supplement only" : "") +
+      "  ·  " + fmt(p.cites) + " citations"));
+    row(tip, "cen-tip-title", p.title);
+    row(tip, "cen-tip-sub", p.author + " et al., " + JOURNAL[p.journal] + " " + p.year + "  ·  " + label(TOPICS, p.topic));
+    var r = row(tip, "cen-tip-role", "");
+    var b = document.createElement("b"); b.textContent = label(ROLES, p.role) + ". "; r.appendChild(b);
+    r.appendChild(document.createTextNode(p.why));
+    tip.hidden = false;
+    var tw = tip.offsetWidth, th = tip.offsetHeight;
+    var x = mx + 14, yy = my + 14;
+    if (x + tw > state.W) x = Math.max(0, mx - tw - 14);
+    if (yy + th > state.H) yy = Math.max(0, my - th - 14);
+    tip.style.left = x + "px"; tip.style.top = yy + "px";
+  }
+
+  canvas.addEventListener("pointermove", function (e) {
+    var rect = canvas.getBoundingClientRect(), mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    var p = nearest(mx, my);
+    if (p !== state.hover) { state.hover = p; draw(); }
+    canvas.style.cursor = p ? "pointer" : "default";
+    if (p) showTip(p, mx, my); else tip.hidden = true;
+  });
+  canvas.addEventListener("pointerleave", function () { state.hover = null; tip.hidden = true; draw(); });
+  canvas.addEventListener("click", function () {
+    var p = state.hover; if (!p) return;
+    if (p.gallery) location.hash = "emb-" + p.gallery;
+    else window.open("https://doi.org/" + p.doi, "_blank", "noopener");
+  });
+
+  tabs.forEach(function (t) {
+    t.addEventListener("click", function () {
+      var by = t.getAttribute("data-by"); if (by === state.by) return;
+      state.by = by;
+      tabs.forEach(function (o) { o.setAttribute("aria-pressed", o === t ? "true" : "false"); });
+      notes.forEach(function (n) { n.hidden = n.getAttribute("data-for") !== by; });
+      tip.hidden = true; state.hover = null;
+      apply(by, true);
+    });
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("#census .cen-key"), function (k) {
+    k.addEventListener("pointerenter", function () { state.focusM = k.getAttribute("data-m"); draw(); });
+    k.addEventListener("pointerleave", function () { state.focusM = null; draw(); });
+  });
+
+  var lastW = 0;
+  var onResize = function () { var W = plot.clientWidth; if (W && W !== lastW) { lastW = W; apply(state.by, false); } };
+  if (window.ResizeObserver) new ResizeObserver(onResize).observe(plot); else window.addEventListener("resize", onResize);
+  onResize();
+
+  // Table view, built when first opened.
+  var table = document.getElementById("cen-table");
+  table.addEventListener("toggle", function () {
+    var tb = table.querySelector("tbody"); if (!table.open || tb.childNodes.length) return;
+    P.slice().sort(function (a, b) { return b.cites - a.cites; }).forEach(function (p) {
+      var tr = document.createElement("tr");
+      var td = document.createElement("td"), a = document.createElement("a");
+      a.href = "https://doi.org/" + p.doi; a.textContent = p.title; td.appendChild(a);
+      td.appendChild(document.createTextNode(" (" + p.author + " et al.)"));
+      tr.appendChild(td);
+      [JOURNAL[p.journal], p.year, fmt(p.cites), METHOD[p.method] + (p.ed ? " (ED)" : ""), label(ROLES, p.role), label(TOPICS, p.topic)]
+        .forEach(function (v, i) { var c = document.createElement("td"); c.textContent = v; if (i === 1 || i === 2) c.className = "cen-num"; tr.appendChild(c); });
+      tb.appendChild(tr);
+    });
+  });
+})();
+</script>
+
 <ol class="emb-list">
 {% for p in papers %}
   {% assign thousands = p.citations | divided_by: 1000 %}
