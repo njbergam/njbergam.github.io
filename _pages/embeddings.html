@@ -109,6 +109,7 @@ author_profile: false
   .cen-table { width: 100%; margin: 0; border-collapse: collapse; font-size: 0.95em; }
   .cen-table th { position: sticky; top: 0; background: #f7f7f7; text-align: left; white-space: nowrap; }
   .cen-table th, .cen-table td { padding: 0.35em 0.6em; border-bottom: 1px solid #eee; vertical-align: top; }
+  .cen-tip-role--next { margin-top: 0.3em; padding-top: 0; border-top: 0; }
   .cen-table td.cen-num { text-align: right; font-variant-numeric: tabular-nums; }
 </style>
 
@@ -144,6 +145,7 @@ author_profile: false
   Research articles in <i>Nature</i> (the journal itself, not its sister journals) whose main subject is
   single-cell -omics data or a method built on it, and which show at least one t-SNE or UMAP of
   single cells in a main or Extended Data figure. Ranked by citation count from
+      <button type="button" class="cen-tab" data-by="data" aria-pressed="false">Data embedded</button>
   <a href="https://openalex.org">OpenAlex</a>, retrieved 13 December 2026; counts from other
   indexes differ, and several neighbouring ranks are only a few citations apart.
   The notes on each embedding's role are drawn from the paper's own methods, results text and figure
@@ -193,6 +195,27 @@ author_profile: false
         {% assign lab = "Helped decide the cell groups" %}
         {% assign desc = "The main clusters were computed elsewhere, but the embedding entered a decision about the cell groups: which to merge, split or keep, or, in one paper, how to group cells in a cross-check and a pooled analysis, by clustering t-SNE coordinates directly." %}
       {% when "filtering" %}
+  <div class="cen-note" data-for="data" hidden>
+    <dl class="cen-defs">
+      <div><dt>RNA</dt><dd>Transcriptomes of cells or nuclei taken out of their tissue (scRNA-seq, snRNA-seq and their variants), including Perturb-seq, and immune-receptor or lineage data shown on an RNA embedding.</dd></div>
+      <div><dt>RNA + chromatin</dt><dd>RNA and chromatin accessibility, or DNA methylation or 3D structure, from the same cells or nuclei: one joint embedding, or the two side by side as the main view.</dd></div>
+      <div><dt>RNA + protein</dt><dd>RNA and surface proteins measured in the same cells (CITE-seq and similar), in one joint embedding or side by side.</dd></div>
+      <div><dt>Spatial RNA</dt><dd>Transcriptomes measured in place, by imaging (MERFISH, seqFISH, Xenium) or spatial barcoding (Visium, Slide-seq, Stereo-seq), alone or embedded together with dissociated cells.</dd></div>
+      <div><dt>Chromatin</dt><dd>Chromatin without RNA: mostly scATAC-seq, also single-cell DNA methylation, histone marks and 3D genome.</dd></div>
+      <div><dt>Protein</dt><dd>Proteins without RNA: mass and flow cytometry, imaging mass cytometry and other multiplexed imaging.</dd></div>
+      <div><dt>Other</dt><dd>DNA copy number, cell shape and other image features, electrophysiology, ribosome footprints, replication timing.</dd></div>
+    </dl>
+    <p>
+      The data behind each paper’s main embedding: the first one in its figures, or the first of single cells where
+      an earlier one shows bulk samples. {{ cm.data.rna }} of the {{ cm.n }} are of RNA alone. That share fell from
+      {{ cm.data_early.rna }}% of papers up to 2019 to {{ cm.data_late.rna }}% of those from 2023 on, while embeddings
+      combining RNA with chromatin rose from {{ cm.data_early.rna_chrom }}% to {{ cm.data_late.rna_chrom }}% and
+      embeddings of RNA measured in place from {{ cm.data_early.spatial }}% to {{ cm.data_late.spatial }}%. Protein-only
+      embeddings, mostly mass cytometry, went the other way ({{ cm.data_early.protein }}% to {{ cm.data_late.protein }}%),
+      and they are the one kind where t-SNE has held on: {{ cm.protein_tsne }} of {{ cm.data.protein }}. Within RNA,
+      embeddings of nuclei rather than whole cells grew from {{ cm.nuclei_early }}% to {{ cm.nuclei_late }}%.
+    </p>
+  </div>
         {% assign lab = "Helped decide which cells to keep" %}
         {% assign desc = "Low-quality or contaminating cells were identified on the plot, in two cases by clustering its coordinates directly, and removed before the main clustering." %}
       {% when "evidence" %}
@@ -236,6 +259,13 @@ author_profile: false
       <button type="button" class="cen-tab" data-by="year" aria-pressed="false">Year</button>
       <button type="button" class="cen-tab" data-by="topic" aria-pressed="false">Topic</button>
       <button type="button" class="cen-tab" data-by="cites" aria-pressed="false">Citations</button>
+    <p>
+      <b>Data embedded</b> was assigned the same way, from the legend of the paper’s first figure with an embedding,
+      the methods passages that mention it and the abstract. A paper that measured several kinds of data is classed by
+      what went into that embedding. A multiome paper whose UMAP was computed from the RNA alone counts as RNA. Where
+      the excerpts named a paired assay but not which part was embedded, the paper counts under the combined class. The calls agreed
+      with the hand-written descriptions of all 20 gallery papers, though 19 of those are RNA.
+    </p>
     </div>
     <div class="cen-legend" aria-label="Legend">
       <span class="cen-key" data-m="t"><span class="cen-dot cen-dot--t"></span>t-SNE <b>{{ cm.methods.t }}</b></span>
@@ -322,14 +352,19 @@ author_profile: false
     </p>
   </details>
 
+  var DATA = [["rna", "RNA"], ["rna_chrom", "RNA + chromatin"], ["rna_prot", "RNA + protein"], ["spatial", "Spatial RNA"],
+              ["chrom", "Chromatin"], ["protein", "Protein"], ["other", "Other"], ["unclear", "Not determined"]]
+    .filter(function (d) { return RAW.meta.data[d[0]]; });
+  var KIND = { c: "cells", n: "nuclei", b: "cells and nuclei" };
   <details class="cen-table-wrap" id="cen-table">
     <summary>All {{ cm.n }} papers as a table</summary>
     <div class="cen-table-scroll"><table class="cen-table">
-      <thead><tr><th scope="col">Paper</th><th scope="col">Journal</th><th scope="col">Year</th><th scope="col">Citations</th><th scope="col">Method</th><th scope="col">Role</th><th scope="col">Topic</th></tr></thead>
+      <thead><tr><th scope="col">Paper</th><th scope="col">Journal</th><th scope="col">Year</th><th scope="col">Citations</th><th scope="col">Method</th><th scope="col">Data</th><th scope="col">Role</th><th scope="col">Topic</th></tr></thead>
       <tbody></tbody>
     </table></div>
   </details>
 </section>
+    data:  { keys: DATA.map(function (r) { return r[0]; }),   names: DATA.map(function (r) { return r[1]; }),   of: function (p) { return p.data; } },
 
 <script>
 (function () {
@@ -337,7 +372,8 @@ author_profile: false
   var RAW = {{ site.data.embedding_census | jsonify }};
   var P = RAW.papers.map(function (a) {
     return { key: a[0], title: a[1], author: a[2], journal: a[3], year: a[4], cites: a[5], method: a[6],
-             ed: a[7], role: a[8], topic: a[9], why: a[10], doi: a[11], gallery: a[12] };
+             ed: a[7], role: a[8], topic: a[9], why: a[10], doi: a[11], gallery: a[12],
+             data: a[13], kind: a[14], what: a[15] };
   });
   var JOURNAL = { N: "Nature", S: "Science", C: "Cell" };
   var METHOD = { t: "t-SNE", u: "UMAP" };
@@ -427,14 +463,13 @@ author_profile: false
   function apply(by, animate) {
     var W = plot.clientWidth;
     sizeFor(W);
-    /* Columns: keep the plot the same height for every grouping, so the page does not jump.
-       Stacked rows (narrow screens): fit the grouping shown, but stay tall enough during a
+    /* Columns: the same height for every grouping but the tall data one, so the page does not jump.
+       Stacked rows (narrow screens): fit the grouping shown. Either way, stay tall enough during a
        transition for dots coming from further down, and shrink once they have arrived. */
-    var L = layout(by, W), H = 0, finalH = 0, cols = W >= 620;
-    if (cols) Object.keys(BY).forEach(function (b) { H = Math.max(H, layout(b, W).H); });
-    else H = animate && !reduce ? Math.max(L.H, state.H || 0) : L.H;
-    finalH = cols ? H : L.H;
-    var shiftY = cols ? H - L.H : 0;
+    var L = layout(by, W), finalH = L.H, cols = W >= 620;
+    if (cols) ["role", "year", "topic", "cites"].forEach(function (b) { finalH = Math.max(finalH, layout(b, W).H); });
+    var H = animate && !reduce ? Math.max(finalH, state.H || 0) : finalH;
+    var shiftY = finalH - L.H;
     state.W = W;
     resize(H);
     L.pos.forEach(function (q) {
@@ -532,7 +567,11 @@ author_profile: false
       "  ·  " + fmt(p.cites) + " citations"));
     row(tip, "cen-tip-title", p.title);
     row(tip, "cen-tip-sub", p.author + " et al., " + JOURNAL[p.journal] + " " + p.year + "  ·  " + label(TOPICS, p.topic));
-    var r = row(tip, "cen-tip-role", "");
+    var dr = row(tip, "cen-tip-role", "");
+    var db = document.createElement("b");
+    db.textContent = label(DATA, p.data) + (p.data === "rna" && KIND[p.kind] ? ", " + KIND[p.kind] : "") + ". ";
+    dr.appendChild(db); dr.appendChild(document.createTextNode(p.what));
+    var r = row(tip, "cen-tip-role cen-tip-role--next", "");
     var b = document.createElement("b"); b.textContent = label(ROLES, p.role) + ". "; r.appendChild(b);
     r.appendChild(document.createTextNode(p.why));
     tip.hidden = false;
@@ -587,7 +626,8 @@ author_profile: false
       a.href = "https://doi.org/" + p.doi; a.textContent = p.title; td.appendChild(a);
       td.appendChild(document.createTextNode(" (" + p.author + " et al.)"));
       tr.appendChild(td);
-      [JOURNAL[p.journal], p.year, fmt(p.cites), METHOD[p.method] + (p.ed ? " (ED)" : ""), label(ROLES, p.role), label(TOPICS, p.topic)]
+      [JOURNAL[p.journal], p.year, fmt(p.cites), METHOD[p.method] + (p.ed ? " (ED)" : ""),
+       label(DATA, p.data) + (p.data === "rna" && KIND[p.kind] ? " (" + KIND[p.kind] + ")" : ""), label(ROLES, p.role), label(TOPICS, p.topic)]
         .forEach(function (v, i) { var c = document.createElement("td"); c.textContent = v; if (i === 1 || i === 2) c.className = "cen-num"; tr.appendChild(c); });
       tb.appendChild(tr);
     });
