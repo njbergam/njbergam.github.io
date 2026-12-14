@@ -8,57 +8,70 @@ author_profile: false
 <style>
   /* No author sidebar on this page, so let the content take the full width of the page. */
   #main > .archive { float: none; width: auto; margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; }
-  /* Text above the list keeps a comfortable reading width; the entries below use the full width. */
-  .emb-grid-wrap, .emb-intro, .emb-method, .emb-sum { max-width: 55em; }
-  .emb-intro { margin-bottom: 1.5em; }
-  .emb-grid-wrap { margin: 0 0 2em; }
-  .emb-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px 8px; }
-  .emb-tile { display: block; min-width: 0; color: inherit; text-decoration: none !important; }
-  .emb-tile img { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; margin: 0; border: 1px solid #e5e5e5; background: #fff; }
-  .emb-tile:hover img, .emb-tile:focus img { border-color: #777; }
-  .emb-tile-cap { display: block; margin-top: 0.3em; font-size: 0.72em; line-height: 1.3; color: #555; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .emb-tile-cap b { color: #888; margin-right: 0.25em; font-variant-numeric: tabular-nums; }
-  .emb-grid-cap { margin: 0.9em 0 0; font-size: 0.85em; color: #555; }
-  @media (max-width: 700px) { .emb-grid { grid-template-columns: repeat(4, 1fr); } }
-  @media (max-width: 420px) { .emb-grid { grid-template-columns: repeat(2, 1fr); } }
-  .emb-method { font-size: 0.85em; color: #555; margin: 0 0 2em; }
-  .emb-list { list-style: none; margin: 0; padding: 0; }
-  /* One entry: on narrow screens title, plot and text stack; on wide screens the plot sits on the
-     left and the title and text run down the right. */
-  .emb-item { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "fig" "body";
-              margin: 0 0 3em; padding: 0 0 2.5em; border-bottom: 1px solid #e5e5e5; }
-  .emb-item:last-child { border-bottom: 0; }
-  .emb-headwrap { grid-area: head; }
-  .emb-fig { grid-area: fig; margin: 0; text-align: center; }
+  /* Gallery papers in the census: a thumbnail of the paper's flagship plot stands in for its dot,
+     framed in the colour of its method. It grows when pointed at or focused, and opens a card. */
+  .cen-thumbs { position: absolute; inset: 0; pointer-events: none; }
+  .cen-thumb { position: absolute; z-index: 2; display: block; box-sizing: border-box; width: var(--t, 13px); height: var(--t, 13px);
+               margin: 0; padding: 0; border: 1.5px solid #777; border-radius: 2px; background: #fff; overflow: hidden;
+               cursor: pointer; pointer-events: auto; transform: translate(-50%, -50%) translate(0px, 0px);
+               transition: width 0.18s ease, height 0.18s ease, transform 0.18s ease, border-radius 0.18s ease,
+                           box-shadow 0.18s ease, opacity 0.2s ease; }
+  .cen-thumb[hidden] { display: none; }
+  /* Small, the image is zoomed past the plot's white margins so its colours fill the square. */
+  .cen-thumb img { display: block; width: 100%; height: 100%; max-width: none; margin: 0; border: 0; border-radius: 0;
+                   transform: scale(1.4); transition: transform 0.18s ease; }
+  .cen-thumb.is-big img { transform: none; }
+  .cen-thumb--t { border-color: #257de0; }
+  .cen-thumb--u { border-color: #f47230; }
+  .cen-thumb.is-big { z-index: 4; border-width: 2px; border-radius: 4px; box-shadow: 0 6px 22px rgba(0, 0, 0, 0.28); }
+  .cen-thumb--dim { opacity: 0.15; }
+  .cen-thumb:focus { outline: none; }
+  .cen-thumb:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .cen-thumb { transition: none; } }
+  .cen-dot.cen-dot--thumb { width: 11px; height: 11px; box-sizing: border-box; border: 1.5px solid #777; border-radius: 2px;
+                            background: #fff center / 140% no-repeat; }
+  /* The card for one gallery paper: on narrow screens title, plot and text stack; on wide screens
+     the plot sits on the left and stays in view while the text beside it is read. */
+  .emb-card { box-sizing: border-box; width: min(68em, calc(100vw - 2em)); max-width: none;
+              max-height: calc(100vh - 2em); max-height: calc(100dvh - 2em); margin: auto; padding: 0;
+              border: 0; border-radius: 6px; background: #fff; color: inherit; overflow: hidden;
+              box-shadow: 0 12px 48px rgba(0, 0, 0, 0.3); }
+  .emb-card::backdrop { background: rgba(17, 17, 17, 0.55); }
+  .emb-card[open] { animation: emb-card-in 0.2s ease-out; }
+  @keyframes emb-card-in { from { opacity: 0; transform: translateY(12px) scale(0.98); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .emb-card[open] { animation: none; } }
+  .emb-card-in { box-sizing: border-box; max-height: calc(100vh - 2em); max-height: calc(100dvh - 2em);
+                 overflow: auto; overscroll-behavior: contain; padding: 1.8em 2em; }
+  .emb-card-close { position: absolute; top: 0.4em; right: 0.4em; z-index: 1; width: 2em; height: 2em; padding: 0;
+                    border: 0; border-radius: 50%; background: rgba(255, 255, 255, 0.92); color: #555;
+                    font-size: 1.25em; line-height: 2em; text-align: center; cursor: pointer; }
+  .emb-card-close:hover { background: #eee; color: #111; }
+  .emb-card-close:focus { outline: none; }
+  .emb-card-close:focus-visible { outline: 2px solid #257de0; outline-offset: 1px; }
+  .emb-item { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "fig" "body"; }
+  .emb-item[hidden] { display: none; }
+  .emb-headwrap { grid-area: head; padding-right: 1.6em; }
+  .emb-title { margin: 0; font-size: 1.15em; line-height: 1.3; }
+  .emb-meta { margin: 0.35em 0 1em; font-size: 0.85em; color: #555; }
+  .emb-fig { grid-area: fig; display: block; margin: 0 0 1em; text-align: center; }
+  .emb-fig img { display: block; width: auto; height: auto; max-width: 100%; max-height: min(560px, 68vh); margin: 0 auto;
+                 border: 1px solid #e5e5e5; border-radius: 0; background: #fff; }
+  .emb-credit { margin: 0.5em 0 0; font-family: inherit; font-size: 0.72em; line-height: 1.4; color: #777; text-align: left; }
   .emb-body { grid-area: body; }
-  .emb-head { display: flex; gap: 0.6em; align-items: baseline; line-height: 1.3; }
-  .emb-rank { flex: none; min-width: 1.4em; font-weight: bold; color: #888; font-variant-numeric: tabular-nums; }
-  .emb-title { font-weight: bold; }
-  .emb-meta { margin: 0.3em 0 0.9em 2em; font-size: 0.85em; color: #555; }
-  .emb-fig a { display: inline-block; max-width: 100%; }
-  .emb-fig img { display: block; max-width: 100%; max-height: 560px; width: auto; height: auto; border: 1px solid #e5e5e5; background: #fff; }
-  .emb-cap { margin: 0.8em 0 0; font-size: 0.85em; line-height: 1.5; text-align: left; }
-  @media (min-width: 57.8125em) {
+  .emb-cap { margin: 0; font-size: 0.85em; line-height: 1.55; }
+  @media (min-width: 50em) {
     .emb-item { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-template-rows: auto 1fr;
-                grid-template-areas: "fig head" "fig body"; column-gap: 2.5em; }
-    /* The plot stays in view while the text beside it is read. */
-    .emb-fig { align-self: start; position: sticky; top: 1em; }
-    .emb-cap { margin-top: 0; }
+                grid-template-areas: "fig head" "fig body"; column-gap: 2em; }
+    .emb-fig { align-self: start; position: sticky; top: 0; margin: 0; }
   }
+  @media (max-width: 40em) { .emb-card-in { padding: 1.4em 1.1em; } }
   .emb-tag { display: inline-block; padding: 0 0.5em; margin-right: 0.3em; border: 1px solid #999; border-radius: 3px; font-size: 0.9em; white-space: nowrap; }
   .emb-tag--ed { border-style: dashed; color: #555; }
   .emb-note { color: #555; }
   .emb-role { margin: 1em 0 0; padding: 0.1em 0 0.1em 0.9em; border-left: 3px solid #ddd; font-size: 0.85em; line-height: 1.55; }
   .emb-role-label { font-weight: bold; }
-  .emb-sum { margin: 0 0 2.5em; padding: 1em 1.2em; border: 1px solid #e5e5e5; border-radius: 4px; font-size: 0.9em; line-height: 1.55; }
-  .emb-sum-title { margin: 0 0 0.6em; font-size: 1.15em; font-weight: bold; }
-  .emb-sum p { margin: 0 0 0.9em; }
-  .emb-sum-row { display: flex; gap: 0.9em; padding: 0.55em 0; border-top: 1px solid #eee; }
-  .emb-sum-n { flex: none; width: 1.8em; font-size: 1.5em; font-weight: bold; line-height: 1.1; text-align: right; color: #666; font-variant-numeric: tabular-nums; }
-  .emb-sum-names { color: #555; }
-  .emb-sum-foot { margin: 0.9em 0 0 !important; padding-top: 0.8em; border-top: 1px solid #eee; }
   /* Census of all single-cell papers: dot chart with switchable groupings. */
-  .cen { margin: 0 0 3em; padding: 0 0 2.5em; border-bottom: 1px solid #e5e5e5; }
+  .cen { margin: 0 0 3em; }
   .cen-title { margin: 0 0 0.6em; font-size: 1.25em; }
   .cen-lede, .cen-hint, .cen-note, .cen-method { max-width: 55em; }
   .cen-lede { margin: 0 0 1.4em; line-height: 1.55; }
@@ -96,6 +109,7 @@ author_profile: false
   .cen-tip-title { margin: 0.35em 0 0.2em; font-weight: bold; color: #111; }
   .cen-tip-sub { color: #555; }
   .cen-tip-role { margin-top: 0.45em; padding-top: 0.45em; border-top: 1px solid #eee; }
+  .cen-tip-role--next { margin-top: 0.3em; padding-top: 0; border-top: 0; }
   .cen-hint { margin: 0.8em 0 1.2em; font-size: 0.8em; color: #666; }
   .cen-note { font-size: 0.85em; line-height: 1.55; }
   .cen-note p { margin: 0 0 1em; }
@@ -109,92 +123,78 @@ author_profile: false
   .cen-table { width: 100%; margin: 0; border-collapse: collapse; font-size: 0.95em; }
   .cen-table th { position: sticky; top: 0; background: #f7f7f7; text-align: left; white-space: nowrap; }
   .cen-table th, .cen-table td { padding: 0.35em 0.6em; border-bottom: 1px solid #eee; vertical-align: top; }
-  .cen-tip-role--next { margin-top: 0.3em; padding-top: 0; border-top: 0; }
   .cen-table td.cen-num { text-align: right; font-variant-numeric: tabular-nums; }
 </style>
 
 {% assign papers = site.data.embedding_gallery | sort: "citations" | reverse %}
-<div class="emb-grid-wrap">
-  <div class="emb-grid">
-  {% for p in papers %}
-    <a class="emb-tile" href="#emb-{{ forloop.index }}" title="{{ p.short }}: {{ p.method }}, {{ p.figure }}">
-      <img src="{{ site.baseurl }}/images/embeddings/thumbs/{{ p.image | replace: '.png', '.jpg' }}"
-           width="480" height="480" alt="{{ p.method }} plot from {{ p.short }}">
-      <span class="emb-tile-cap"><b>{{ forloop.index }}</b>{{ p.short }}</span>
-    </a>
-  {% endfor %}
-  </div>
-  <p class="emb-grid-cap">
-    The flagship embedding from each paper, in order of citations. Each tile is cropped to a single
-    plot; select one to jump to its entry below.
+{% assign cm = site.data.embedding_census.meta %}
+<section class="cen" id="census" aria-labelledby="census-title">
+  <h2 class="cen-title" id="census-title">Every single-cell paper in <i>Nature</i>, <i>Science</i> and <i>Cell</i></h2>
+  <p class="cen-lede">
+    <span class="cen-n">{{ cm.n }}</span>
+    single-cell research papers published in the three journals from {{ cm.year_min }} to {{ cm.year_max }}
+    show a t-SNE or UMAP of their cells. That count covers the {{ cm.checked_fmt }} of {{ cm.candidates_fmt }}
+    single-cell papers whose text or figure legends could be read. The other {{ cm.unchecked }}
+    ({{ cm.unchecked_by_journal.Cell }} in <i>Cell</i>, {{ cm.unchecked_by_journal.Science }} in <i>Science</i>{% if cm.unchecked_by_journal.Nature %}, {{ cm.unchecked_by_journal.Nature }} in <i>Nature</i>{% endif %})
+    are not openly available. At the rate seen in papers from the same journal and years,
+    about {{ cm.estimate_extra }} of them would also qualify, for roughly
+    {{ cm.estimate_total_round }} in all.
   </p>
-</div>
 
-<p class="emb-intro">
-  The twenty most cited single-cell papers in <i>Nature</i> that contain a t-SNE or UMAP plot,
-  each shown with its flagship embedding. Where a paper has several, the one that shows the
-  whole dataset is used. Each entry also says what the embedding was used for in that paper's
-  analysis: whether it fed into decisions such as the number of clusters, helped generate
-  hypotheses, or was there to display results reached by other means. After the summary, a
-  <a href="#census">census of every single-cell paper</a> in <i>Nature</i>, <i>Science</i> and <i>Cell</i> with such a
-  plot puts the twenty in context.
-</p>
-
-<p class="emb-method">
-  <b>How the list was made.</b>
-  Research articles in <i>Nature</i> (the journal itself, not its sister journals) whose main subject is
-  single-cell -omics data or a method built on it, and which show at least one t-SNE or UMAP of
-  single cells in a main or Extended Data figure. Ranked by citation count from
+  <div class="cen-bar">
+    <div class="cen-tabs" role="group" aria-label="Group the papers by">
+      <span class="cen-tabs-label">Group by</span>
+      <button type="button" class="cen-tab" data-by="role" aria-pressed="true">Role in the analysis</button>
       <button type="button" class="cen-tab" data-by="data" aria-pressed="false">Data embedded</button>
-  <a href="https://openalex.org">OpenAlex</a>, retrieved 13 December 2026; counts from other
-  indexes differ, and several neighbouring ranks are only a few citations apart.
-  The notes on each embedding's role are drawn from the paper's own methods, results text and figure
-  captions; where a paper is silent, the note says so and does not guess.
-  Figures are cropped from the cited papers and are the property of their authors and publisher.
-</p>
+      <button type="button" class="cen-tab" data-by="year" aria-pressed="false">Year</button>
+      <button type="button" class="cen-tab" data-by="topic" aria-pressed="false">Topic</button>
+      <button type="button" class="cen-tab" data-by="cites" aria-pressed="false">Citations</button>
+    </div>
+    <div class="cen-legend" aria-label="Legend">
+      <span class="cen-key" data-m="t"><span class="cen-dot cen-dot--t"></span>t-SNE <b>{{ cm.methods.t }}</b></span>
+      <span class="cen-key" data-m="u"><span class="cen-dot cen-dot--u"></span>UMAP <b>{{ cm.methods.u }}</b></span>
+      <span class="cen-key cen-key--ed" data-m="ed"><span class="cen-dot cen-dot--ring"></span>Extended Data or supplement only <b>{{ cm.ed_only }}</b></span>
+      <span class="cen-key" data-m="g"><span class="cen-dot cen-dot--thumb" style="background-image: url('{{ site.baseurl }}/images/embeddings/thumbs/{{ papers.first.image | replace: '.png', '.jpg' }}')"></span>With notes <b>{{ papers.size }}</b></span>
+    </div>
+  </div>
 
-{% assign papers = site.data.embedding_gallery | sort: "citations" | reverse %}
-{% assign n_display = 0 %}{% assign n_grouping = 0 %}{% assign n_filtering = 0 %}{% assign n_evidence = 0 %}{% assign n_unknown = 0 %}
-{% for p in papers %}
-  {% case p.use %}
-    {% when "display" %}{% assign n_display = n_display | plus: 1 %}
-    {% when "grouping" %}{% assign n_grouping = n_grouping | plus: 1 %}
-    {% when "filtering" %}{% assign n_filtering = n_filtering | plus: 1 %}
-    {% when "evidence" %}{% assign n_evidence = n_evidence | plus: 1 %}
-    {% else %}{% assign n_unknown = n_unknown | plus: 1 %}
-  {% endcase %}
-{% endfor %}
-{% assign n_pipeline = n_grouping | plus: n_filtering %}
+  <div class="cen-plot" id="cen-plot">
+    <canvas class="cen-canvas" role="img"
+            aria-label="Dot chart of {{ cm.n }} papers, one dot per paper, coloured by t-SNE or UMAP and grouped by the selected category. {{ papers.size }} of the papers are marked by a thumbnail of their plot, a button that opens notes on it. The table below lists the same papers."></canvas>
+    <div class="cen-labels" aria-hidden="true"></div>
+    <div class="cen-thumbs">
+    {% for p in papers %}
+      <button type="button" class="cen-thumb" data-doi="{{ p.doi }}" data-card="emb-{{ forloop.index }}" data-role="{{ p.role | escape }}"
+              aria-label="{{ p.short | escape }}, {{ p.method }}: show the figure and notes" hidden>
+        <img src="{{ site.baseurl }}/images/embeddings/thumbs/{{ p.image | replace: '.png', '.jpg' }}" width="480" height="480" alt="">
+      </button>
+    {% endfor %}
+    </div>
+    <div class="cen-tip" role="tooltip" hidden></div>
+  </div>
+  <p class="cen-hint">One dot per paper, coloured by the method of its main embedding (the one in the first figure that shows one).
+    Point at a dot for the paper and the reason for its classification; select it to open the paper.
+    The {{ papers.size }} papers shown by a thumbnail of their flagship plot instead are among the most cited in <i>Nature</i>:
+    point at one to enlarge it, and select it for the full figure and notes on what the plot was used for.</p>
 
-<div class="emb-sum">
-  <div class="emb-sum-title">How these papers use their plots</div>
-  <p>
-    Of the {{ papers.size }} papers, {{ n_display }} use the embedding strictly to display results reached by
-    other means, and {{ n_pipeline }} give it some part in the clustering pipeline: {{ n_grouping }} in deciding
-    the cell groups, and {{ n_filtering }} in deciding which cells to keep in the first place. A further
-    {{ n_evidence }} leave it out of the pipeline but argue a claim from it{% if n_unknown > 0 %}, and for
-    {{ n_unknown }} the methods could not be read{% endif %}.
-  </p>
-  <p>
-    In no paper{% if n_unknown > 0 %} whose methods could be read{% endif %} is the embedding the input to the
-    main clustering. Clusters are computed in principal-component or nearest-neighbour-graph space (or by
-    BackSPIN, SC3, RaceID or hierarchical clustering), and the plot is drawn separately. Where an embedding
-    does enter the pipeline, it is at the edges: as a tie-breaker when merging subclusters, as a canvas for
-    manual revision of a hierarchy, as the space for a secondary clustering that checks the main one, or as
-    a way to spot and remove low-quality or contaminating cells.
-  </p>
-  {% assign cats = "display,grouping,filtering,evidence,unknown" | split: "," %}
-  {% for c in cats %}
-    {% assign n = 0 %}
-    {% capture names %}{% for p in papers %}{% if p.use == c %}{% if n > 0 %}, {% endif %}<a href="#emb-{{ forloop.index }}">{{ p.short }}</a>{% assign n = n | plus: 1 %}{% endif %}{% endfor %}{% endcapture %}
-    {% case c %}
-      {% when "display" %}
-        {% assign lab = "Strictly for visualization" %}
-        {% assign desc = "The paper reports no use of the plot beyond showing clusters, labels or covariates obtained by other means." %}
-      {% when "grouping" %}
-        {% assign lab = "Helped decide the cell groups" %}
-        {% assign desc = "The main clusters were computed elsewhere, but the embedding entered a decision about the cell groups: which to merge, split or keep, or, in one paper, how to group cells in a cross-check and a pooled analysis, by clustering t-SNE coordinates directly." %}
-      {% when "filtering" %}
+  <div class="cen-note" data-for="role">
+    <dl class="cen-defs">
+      <div><dt>Strictly for visualization</dt><dd>Shows clusters, labels or expression computed by other means; no other use reported.</dd></div>
+      <div><dt>Read as evidence</dt><dd>No part in the computations, but a claim is argued from what the plot shows: a continuum, an overlap of conditions or batches, a separate island.</dd></div>
+      <div><dt>Fed into further computation</dt><dd>Pseudotime, trajectories, densities or neighbourhood statistics computed from the embedding’s coordinates (for example Monocle&nbsp;3 or Slingshot run on the UMAP).</dd></div>
+      <div><dt>Helped decide which cells to keep</dt><dd>Contaminating, doublet or low-quality cells identified on the plot and removed, or a subset selected by its position.</dd></div>
+      <div><dt>Helped decide the cell groups</dt><dd>Clusters computed on the embedding’s coordinates (DBSCAN, k-means, HDBSCAN…), drawn or annotated by hand on it, or merged and split by how they look on it.</dd></div>
+      <div><dt>Not determined</dt><dd>Methods not available to read (paywalled <i>Nature</i> papers, <i>Science</i> methods kept in a supplement) and nothing in the text shows a use beyond display.</dd></div>
+    </dl>
+    <p>
+      Where a paper uses its embedding in several ways it is counted once, under its most involved use;
+      the columns run from least to most involved. Of the {{ cm.methods_readable }} papers whose methods could be read,
+      {{ cm.roles.display }} use the embedding strictly for display, {{ cm.roles.evidence }} also argue from it,
+      {{ cm.roles.computed }} compute further results from its coordinates, and
+      {{ cm.roles.grouping | plus: cm.roles.filtering }} let it shape the cells analysed:
+      {{ cm.roles.grouping }} the groups and {{ cm.roles.filtering }} which cells to keep.
+    </p>
+  </div>
   <div class="cen-note" data-for="data" hidden>
     <dl class="cen-defs">
       <div><dt>RNA</dt><dd>Transcriptomes of cells or nuclei taken out of their tissue (scRNA-seq, snRNA-seq and their variants), including Perturb-seq, and immune-receptor or lineage data shown on an RNA embedding.</dd></div>
@@ -214,91 +214,6 @@ author_profile: false
       embeddings, mostly mass cytometry, went the other way ({{ cm.data_early.protein }}% to {{ cm.data_late.protein }}%),
       and they are the one kind where t-SNE has held on: {{ cm.protein_tsne }} of {{ cm.data.protein }}. Within RNA,
       embeddings of nuclei rather than whole cells grew from {{ cm.nuclei_early }}% to {{ cm.nuclei_late }}%.
-    </p>
-  </div>
-        {% assign lab = "Helped decide which cells to keep" %}
-        {% assign desc = "Low-quality or contaminating cells were identified on the plot, in two cases by clustering its coordinates directly, and removed before the main clustering." %}
-      {% when "evidence" %}
-        {% assign lab = "Read as evidence" %}
-        {% assign desc = "The plot has no part in the clustering, but a claim in the paper is argued from what it shows." %}
-      {% else %}
-        {% assign lab = "Not determined" %}
-        {% assign desc = "The methods are paywalled; the captions show the plot displaying clusters but do not say how they were computed." %}
-    {% endcase %}
-    {% if n > 0 %}
-    <div class="emb-sum-row">
-      <div class="emb-sum-n">{{ n }}</div>
-      <div><b>{{ lab }}.</b> {{ desc }}<br><span class="emb-sum-names">{{ names }}</span></div>
-    </div>
-    {% endif %}
-  {% endfor %}
-  <p class="emb-sum-foot">
-    In three papers the dependence appears to run the other way: the plot is built from data already
-    shaped by the clusters or labels it displays (Tasic 2018, Litviňuková 2020, Yao 2023), so its visual
-    separation is partly a consequence of the clustering and not independent support for it.
-  </p>
-</div>
-{% assign cm = site.data.embedding_census.meta %}
-<section class="cen" id="census" aria-labelledby="census-title">
-  <h2 class="cen-title" id="census-title">Every single-cell paper in <i>Nature</i>, <i>Science</i> and <i>Cell</i></h2>
-  <p class="cen-lede">
-    <span class="cen-n">{{ cm.n }}</span>
-    single-cell research papers published in the three journals from {{ cm.year_min }} to {{ cm.year_max }}
-    show a t-SNE or UMAP of their cells. That count covers the {{ cm.checked_fmt }} of {{ cm.candidates_fmt }}
-    single-cell papers whose text or figure legends could be read. The other {{ cm.unchecked }}
-    ({{ cm.unchecked_by_journal.Cell }} in <i>Cell</i>, {{ cm.unchecked_by_journal.Science }} in <i>Science</i>{% if cm.unchecked_by_journal.Nature %}, {{ cm.unchecked_by_journal.Nature }} in <i>Nature</i>{% endif %})
-    are not openly available. At the rate seen in papers from the same journal and years,
-    about {{ cm.estimate_extra }} of them would also qualify, for roughly
-    {{ cm.estimate_total_round }} in all.
-  </p>
-
-  <div class="cen-bar">
-    <div class="cen-tabs" role="group" aria-label="Group the papers by">
-      <span class="cen-tabs-label">Group by</span>
-      <button type="button" class="cen-tab" data-by="role" aria-pressed="true">Role in the analysis</button>
-      <button type="button" class="cen-tab" data-by="year" aria-pressed="false">Year</button>
-      <button type="button" class="cen-tab" data-by="topic" aria-pressed="false">Topic</button>
-      <button type="button" class="cen-tab" data-by="cites" aria-pressed="false">Citations</button>
-    <p>
-      <b>Data embedded</b> was assigned the same way, from the legend of the paper’s first figure with an embedding,
-      the methods passages that mention it and the abstract. A paper that measured several kinds of data is classed by
-      what went into that embedding. A multiome paper whose UMAP was computed from the RNA alone counts as RNA. Where
-      the excerpts named a paired assay but not which part was embedded, the paper counts under the combined class. The calls agreed
-      with the hand-written descriptions of all 20 gallery papers, though 19 of those are RNA.
-    </p>
-    </div>
-    <div class="cen-legend" aria-label="Legend">
-      <span class="cen-key" data-m="t"><span class="cen-dot cen-dot--t"></span>t-SNE <b>{{ cm.methods.t }}</b></span>
-      <span class="cen-key" data-m="u"><span class="cen-dot cen-dot--u"></span>UMAP <b>{{ cm.methods.u }}</b></span>
-      <span class="cen-key cen-key--ed" data-m="ed"><span class="cen-dot cen-dot--ring"></span>Extended Data or supplement only <b>{{ cm.ed_only }}</b></span>
-    </div>
-  </div>
-
-  <div class="cen-plot" id="cen-plot">
-    <canvas class="cen-canvas" role="img"
-            aria-label="Dot chart of {{ cm.n }} papers, one dot per paper, coloured by t-SNE or UMAP and grouped by the selected category. The table below lists the same papers."></canvas>
-    <div class="cen-labels" aria-hidden="true"></div>
-    <div class="cen-tip" role="tooltip" hidden></div>
-  </div>
-  <p class="cen-hint">One dot per paper, coloured by the method of its main embedding (the one in the first figure that shows one).
-    Point at a dot for the paper and the reason for its classification; select it to open the paper.</p>
-
-  <div class="cen-note" data-for="role">
-    <dl class="cen-defs">
-      <div><dt>Strictly for visualization</dt><dd>Shows clusters, labels or expression computed by other means; no other use reported.</dd></div>
-      <div><dt>Read as evidence</dt><dd>No part in the computations, but a claim is argued from what the plot shows: a continuum, an overlap of conditions or batches, a separate island.</dd></div>
-      <div><dt>Fed into further computation</dt><dd>Pseudotime, trajectories, densities or neighbourhood statistics computed from the embedding’s coordinates (for example Monocle&nbsp;3 or Slingshot run on the UMAP).</dd></div>
-      <div><dt>Helped decide which cells to keep</dt><dd>Contaminating, doublet or low-quality cells identified on the plot and removed, or a subset selected by its position.</dd></div>
-      <div><dt>Helped decide the cell groups</dt><dd>Clusters computed on the embedding’s coordinates (DBSCAN, k-means, HDBSCAN…), drawn or annotated by hand on it, or merged and split by how they look on it.</dd></div>
-      <div><dt>Not determined</dt><dd>Methods not available to read (paywalled <i>Nature</i> papers, <i>Science</i> methods kept in a supplement) and nothing in the text shows a use beyond display.</dd></div>
-    </dl>
-    <p>
-      Where a paper uses its embedding in several ways it is counted once, under its most involved use;
-      the columns run from least to most involved. Of the {{ cm.methods_readable }} papers whose methods could be read,
-      {{ cm.roles.display }} use the embedding strictly for display, {{ cm.roles.evidence }} also argue from it,
-      {{ cm.roles.computed }} compute further results from its coordinates, and
-      {{ cm.roles.grouping | plus: cm.roles.filtering }} let it shape the cells analysed:
-      {{ cm.roles.grouping }} the groups and {{ cm.roles.filtering }} which cells to keep.
     </p>
   </div>
   <div class="cen-note" data-for="year" hidden>
@@ -337,7 +252,7 @@ author_profile: false
       the passages that mention the embedding: the methods, the results text and the figure legends. A second reading
       went over the full sentences of every paper whose passages used words such as removed, merged, doublet,
       inspection or DBSCAN, and every call of the two most involved roles was checked again. The
-      {{ cm.gallery_compared }} papers in the gallery below that the census includes and whose methods could be read
+      {{ cm.gallery_compared }} gallery papers (the ones shown by thumbnails) whose methods could be read
       were classified by hand first, from the whole paper. The census’s reading of the excerpts agreed with
       {{ cm.gallery_agree }} of them. Of the other two, one was credited with a computation on its embedding but not
       with the part the embedding played in deciding its subclusters, and one display-only paper was read as arguing
@@ -345,17 +260,31 @@ author_profile: false
       place of the census’s own.
     </p>
     <p>
+      <b>Data embedded</b> was assigned the same way, from the legend of the paper’s first figure with an embedding,
+      the methods passages that mention it and the abstract. A paper that measured several kinds of data is classed by
+      what went into that embedding. A multiome paper whose UMAP was computed from the RNA alone counts as RNA. Where
+      the excerpts named a paired assay but not which part was embedded, the paper counts under the combined class. The calls agreed
+      with the hand-written descriptions of all 20 gallery papers, though 19 of those are RNA.
+    </p>
+    <p>
       <b>The estimate</b> of qualifying papers among those that could not be read applies the share of qualifying
       papers among readable ones from the same journal and period (2013–17, 2018–20, 2021–23, 2024–26). Whether a
       paper is openly available depends mostly on its funding, but the estimate assumes it is unrelated to the plots
       it contains.
     </p>
+    <p>
+      <b>The gallery</b> of papers shown by thumbnails was chosen and read by hand: the {{ papers.size }} most cited
+      research articles in <i>Nature</i> itself (not its sister journals) whose main subject is single-cell -omics data
+      or a method built on it, and which show a t-SNE or UMAP of single cells in a main or Extended Data figure, ranked
+      by citations from <a href="https://openalex.org">OpenAlex</a> retrieved 13 December 2026. The census casts a
+      wider net: one <i>Nature</i> paper in it that is not in the gallery, Helmink 2020, is cited more than all but two
+      of those that are. Each thumbnail shows the paper’s flagship embedding: where a paper has several, the one that shows the
+      whole dataset, which is not always the one the census classifies. The notes on each embedding’s role are drawn
+      from the paper’s own methods, results text and figure captions; where a paper is silent, the note says so and
+      does not guess. The figures are cropped from the cited papers and are the property of their authors and publishers.
+    </p>
   </details>
 
-  var DATA = [["rna", "RNA"], ["rna_chrom", "RNA + chromatin"], ["rna_prot", "RNA + protein"], ["spatial", "Spatial RNA"],
-              ["chrom", "Chromatin"], ["protein", "Protein"], ["other", "Other"], ["unclear", "Not determined"]]
-    .filter(function (d) { return RAW.meta.data[d[0]]; });
-  var KIND = { c: "cells", n: "nuclei", b: "cells and nuclei" };
   <details class="cen-table-wrap" id="cen-table">
     <summary>All {{ cm.n }} papers as a table</summary>
     <div class="cen-table-scroll"><table class="cen-table">
@@ -364,7 +293,46 @@ author_profile: false
     </table></div>
   </details>
 </section>
-    data:  { keys: DATA.map(function (r) { return r[0]; }),   names: DATA.map(function (r) { return r[1]; }),   of: function (p) { return p.data; } },
+
+<dialog class="emb-card" id="emb-card">
+  <button type="button" class="emb-card-close" aria-label="Close">&times;</button>
+  <div class="emb-card-in">
+  {% for p in papers %}
+    {% assign thousands = p.citations | divided_by: 1000 %}
+    {% assign remainder = p.citations | modulo: 1000 | prepend: "000" | slice: -3, 3 %}
+    <article class="emb-item" id="emb-{{ forloop.index }}" hidden>
+      <div class="emb-headwrap">
+        <h3 class="emb-title" id="emb-{{ forloop.index }}-title"><a href="https://doi.org/{{ p.doi }}">{{ p.title }}</a></h3>
+        <div class="emb-meta">
+          {{ p.authors }}. {{ p.ref }}.
+          {% if thousands > 0 %}{{ thousands }},{{ remainder }}{% else %}{{ p.citations }}{% endif %} citations.
+        </div>
+      </div>
+      <figure class="emb-fig">
+        <img src="{{ site.baseurl }}/images/embeddings/{{ p.image }}" loading="lazy"
+             alt="{{ p.method }} plot from {{ p.figure }} of {{ p.title | escape }}">
+        <figcaption class="emb-credit">Cropped from {{ p.figure }} of the paper; the figure is the property of its authors and publisher.</figcaption>
+      </figure>
+      <div class="emb-body">
+        <p class="emb-cap">
+          <span class="emb-tag">{{ p.method }}</span>
+          {% unless p.main_text %}<span class="emb-tag emb-tag--ed">Extended Data only</span>{% endunless %}
+          <b>{{ p.figure }}.</b>
+          {{ p.description }}
+          Embedded: {{ p.cells }}.
+          {% if p.note %}<span class="emb-note">{{ p.note }}</span>{% endif %}
+        </p>
+        {% if p.eda %}
+        <p class="emb-role">
+          <span class="emb-role-label">Role in the analysis{% if p.role %}: {{ p.role | downcase }}{% endif %}.</span>
+          {{ p.eda }}
+        </p>
+        {% endif %}
+      </div>
+    </article>
+  {% endfor %}
+  </div>
+</dialog>
 
 <script>
 (function () {
@@ -384,6 +352,10 @@ author_profile: false
   var TOPICS = [["neuro", "Nervous system"], ["immuno", "Immunity & infection"], ["cancer", "Cancer"],
                 ["dev", "Development & stem cells"], ["organ", "Other organs & physiology"],
                 ["atlas", "Atlases & evolution"], ["methods", "Methods & tools"]];
+  var DATA = [["rna", "RNA"], ["rna_chrom", "RNA + chromatin"], ["rna_prot", "RNA + protein"], ["spatial", "Spatial RNA"],
+              ["chrom", "Chromatin"], ["protein", "Protein"], ["other", "Other"], ["unclear", "Not determined"]]
+    .filter(function (d) { return RAW.meta.data[d[0]]; });
+  var KIND = { c: "cells", n: "nuclei", b: "cells and nuclei" };
   var CITES = [[0, 50, "Under 50"], [50, 100, "50–99"], [100, 250, "100–249"], [250, 500, "250–499"],
                [500, 1000, "500–999"], [1000, 2500, "1,000–2,499"], [2500, Infinity, "2,500+"]];
   var years = [];
@@ -392,6 +364,7 @@ author_profile: false
   var citeBin = function (c) { for (var i = 0; i < CITES.length; i++) if (c >= CITES[i][0] && c < CITES[i][1]) return i; return 0; };
   var BY = {
     role:  { keys: ROLES.map(function (r) { return r[0]; }),  names: ROLES.map(function (r) { return r[1]; }),  of: function (p) { return p.role; } },
+    data:  { keys: DATA.map(function (r) { return r[0]; }),   names: DATA.map(function (r) { return r[1]; }),   of: function (p) { return p.data; } },
     year:  { keys: years, names: years.map(String), of: function (p) { return p.year; } },
     topic: { keys: TOPICS.map(function (r) { return r[0]; }), names: TOPICS.map(function (r) { return r[1]; }), of: function (p) { return p.topic; } },
     cites: { keys: CITES.map(function (r, i) { return i; }),   names: CITES.map(function (r) { return r[2]; }),  of: function (p) { return citeBin(p.cites); } }
@@ -529,6 +502,7 @@ author_profile: false
     var R = state.R;
     ctx.clearRect(0, 0, state.W, state.H);
     P.forEach(function (p) {
+      if (p.thumb) return;
       var dim = state.focusM && !(state.focusM === p.method || (state.focusM === "ed" && p.ed));
       ctx.globalAlpha = dim ? 0.15 : 1;
       ctx.beginPath();
@@ -542,11 +516,13 @@ author_profile: false
       ctx.beginPath(); ctx.arc(h.x, h.y, R + 2.5, 0, 2 * Math.PI);
       ctx.lineWidth = 2; ctx.strokeStyle = "#222"; ctx.stroke();
     }
+    placeThumbs();
   }
 
   function nearest(mx, my) {
     var best = null, bd = state.pitch * state.pitch * 1.2;
     P.forEach(function (p) {
+      if (p.thumb) return;
       var dx = p.x - mx, dy = p.y - my, d2 = dx * dx + dy * dy;
       if (d2 < bd) { bd = d2; best = p; }
     });
@@ -583,6 +559,7 @@ author_profile: false
   }
 
   canvas.addEventListener("pointermove", function (e) {
+    if (big) shrink();
     var rect = canvas.getBoundingClientRect(), mx = e.clientX - rect.left, my = e.clientY - rect.top;
     var p = nearest(mx, my);
     if (p !== state.hover) { state.hover = p; draw(); }
@@ -592,7 +569,7 @@ author_profile: false
   canvas.addEventListener("pointerleave", function () { state.hover = null; tip.hidden = true; draw(); });
   canvas.addEventListener("click", function () {
     var p = state.hover; if (!p) return;
-    if (p.gallery) location.hash = "emb-" + p.gallery;
+    if (p.thumb) openCard(p);
     else window.open("https://doi.org/" + p.doi, "_blank", "noopener");
   });
 
@@ -610,6 +587,98 @@ author_profile: false
     k.addEventListener("pointerenter", function () { state.focusM = k.getAttribute("data-m"); draw(); });
     k.addEventListener("pointerleave", function () { state.focusM = null; draw(); });
   });
+
+  /* Gallery papers: a thumbnail of the paper's flagship plot stands in for its dot. It grows when
+     pointed at or focused from the keyboard, and selecting it opens a card with the full figure and
+     notes. Cards are linkable as #emb-N, the anchors of the old list. */
+  var thumbLayer = plot.querySelector(".cen-thumbs");
+  var card = document.getElementById("emb-card");
+  var cardBody = card.querySelector(".emb-card-in");
+  var thumbs = [], byDoi = {}, byCard = {}, big = null, shown = null, opener = null, keyNav = false;
+  P.forEach(function (p) { if (p.doi) byDoi[p.doi.toLowerCase()] = p; });
+
+  function placeThumbs() {
+    if (!thumbs) return;
+    var m = state.focusM;
+    thumbLayer.style.setProperty("--t", (state.pitch + 4) + "px");
+    thumbs.forEach(function (p) {
+      p.thumb.style.left = p.x + "px"; p.thumb.style.top = p.y + "px";
+      p.thumb.classList.toggle("cen-thumb--dim", !!m && !(m === "g" || m === p.method || (m === "ed" && p.ed)));
+    });
+  }
+
+  function grow(p) {
+    if (big && big !== p) shrink();
+    if (state.hover) { state.hover = null; draw(); }
+    big = p;
+    /* Enlarge about the dot, but keep the whole image inside the plot. */
+    var el = p.thumb, S = Math.round(Math.min(180, state.W * 0.42)), h = S / 2;
+    var cx = Math.min(Math.max(p.x, h), state.W - h), cy = Math.min(Math.max(p.y, h), Math.max(h, state.H - h));
+    el.classList.add("is-big");
+    el.style.width = S + "px"; el.style.height = S + "px";
+    el.style.transform = "translate(-50%, -50%) translate(" + (cx - p.x) + "px, " + (cy - p.y) + "px)";
+    /* The tooltip goes beside the enlarged image if there is room, otherwise below or above it. */
+    showTip(p, 0, 0);
+    var tw = tip.offsetWidth, th = tip.offsetHeight, gap = 10, x = null, y;
+    if (cx + h + gap + tw <= state.W) x = cx + h + gap;
+    else if (cx - h - gap - tw >= 0) x = cx - h - gap - tw;
+    if (x !== null) y = Math.max(0, Math.min(cy - h, state.H - th));
+    else {
+      x = Math.max(0, Math.min(cx - tw / 2, state.W - tw));
+      y = cy + h + gap + th <= state.H ? cy + h + gap : Math.max(0, cy - h - gap - th);
+    }
+    tip.style.left = x + "px"; tip.style.top = y + "px";
+  }
+
+  function shrink() {
+    if (!big) return;
+    var el = big.thumb;
+    el.classList.remove("is-big");
+    el.style.width = ""; el.style.height = ""; el.style.transform = "";
+    big = null; tip.hidden = true;
+  }
+
+  function openCard(p) {
+    var art = document.getElementById(p.thumb.getAttribute("data-card"));
+    if (!art) return;
+    if (typeof card.showModal !== "function") { window.open("https://doi.org/" + p.doi, "_blank", "noopener"); return; }
+    shrink();
+    if (shown) shown.hidden = true;
+    art.hidden = false; shown = art; opener = p.thumb;
+    card.setAttribute("aria-labelledby", art.id + "-title");
+    if (!card.open) card.showModal();
+    cardBody.scrollTop = 0;
+    if (window.history && history.replaceState) history.replaceState(null, "", "#" + art.id);
+  }
+
+  document.addEventListener("keydown", function () { keyNav = true; }, true);
+  document.addEventListener("pointerdown", function () { keyNav = false; }, true);
+  Array.prototype.forEach.call(thumbLayer.querySelectorAll(".cen-thumb"), function (el) {
+    var p = byDoi[el.getAttribute("data-doi").toLowerCase()];
+    if (!p) return;
+    p.thumb = el;
+    p.why = el.getAttribute("data-role") + ". Checked by hand; select for the full figure and notes.";
+    el.classList.add("cen-thumb--" + p.method);
+    el.hidden = false;
+    thumbs.push(p); byCard[el.getAttribute("data-card")] = p;
+    /* Touch has no hover: a tap goes straight to the card. Wait for regrouping to settle. */
+    var point = function (e) { if (e.pointerType !== "touch" && big !== p && !state.anim) grow(p); };
+    el.addEventListener("pointerenter", point);
+    el.addEventListener("pointermove", point);
+    el.addEventListener("pointerleave", function () { if (big === p) shrink(); });
+    el.addEventListener("focus", function () { if (keyNav) grow(p); });
+    el.addEventListener("blur", function () { if (big === p) shrink(); });
+    el.addEventListener("click", function () { openCard(p); });
+  });
+
+  card.querySelector(".emb-card-close").addEventListener("click", function () { card.close(); });
+  card.addEventListener("click", function (e) { if (e.target === card) card.close(); });
+  card.addEventListener("close", function () {
+    if (window.history && history.replaceState) history.replaceState(null, "", location.pathname + location.search);
+    if (opener) opener.focus({ preventScroll: true });
+  });
+  var deep = /^#(emb-\d+)$/.exec(location.hash);
+  if (deep && byCard[deep[1]]) openCard(byCard[deep[1]]);
 
   var lastW = 0;
   var onResize = function () { var W = plot.clientWidth; if (W && W !== lastW) { lastW = W; apply(state.by, false); } };
@@ -634,44 +703,3 @@ author_profile: false
   });
 })();
 </script>
-
-<ol class="emb-list">
-{% for p in papers %}
-  {% assign thousands = p.citations | divided_by: 1000 %}
-  {% assign remainder = p.citations | modulo: 1000 | prepend: "000" | slice: -3, 3 %}
-  <li class="emb-item" id="emb-{{ forloop.index }}">
-    <div class="emb-headwrap">
-      <div class="emb-head">
-        <span class="emb-rank">{{ forloop.index }}.</span>
-        <a class="emb-title" href="https://doi.org/{{ p.doi }}">{{ p.title }}</a>
-      </div>
-      <div class="emb-meta">
-        {{ p.authors }}. {{ p.ref }}.
-        {% if thousands > 0 %}{{ thousands }},{{ remainder }}{% else %}{{ p.citations }}{% endif %} citations.
-      </div>
-    </div>
-    <figure class="emb-fig">
-      <a href="{{ site.baseurl }}/images/embeddings/{{ p.image }}">
-        <img src="{{ site.baseurl }}/images/embeddings/{{ p.image }}" loading="lazy"
-             alt="{{ p.method }} plot from {{ p.figure }} of {{ p.title | escape }}">
-      </a>
-    </figure>
-    <div class="emb-body">
-      <p class="emb-cap">
-        <span class="emb-tag">{{ p.method }}</span>
-        {% unless p.main_text %}<span class="emb-tag emb-tag--ed">Extended Data only</span>{% endunless %}
-        <b>{{ p.figure }}.</b>
-        {{ p.description }}
-        Embedded: {{ p.cells }}.
-        {% if p.note %}<span class="emb-note">{{ p.note }}</span>{% endif %}
-      </p>
-      {% if p.eda %}
-      <p class="emb-role">
-        <span class="emb-role-label">Role in the analysis{% if p.role %}: {{ p.role | downcase }}{% endif %}.</span>
-        {{ p.eda }}
-      </p>
-      {% endif %}
-    </div>
-  </li>
-{% endfor %}
-</ol>
