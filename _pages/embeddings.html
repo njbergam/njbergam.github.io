@@ -374,8 +374,8 @@ author_profile: false
   var state = { by: "role", W: 0, H: 0, R: 3.5, pitch: 9, hover: null, focusM: null, anim: null };
   P.forEach(function (p) { p.x = p.y = p.tx = p.ty = 0; });
 
-  // Lay out one bucketing: columns of dots stacked up from a baseline (wide screens),
-  // or blocks of rows one under another (narrow screens).
+  /* Lay out one bucketing: columns of dots stacked up from a baseline (wide screens),
+     or blocks of rows one under another (narrow screens). */
   function layout(by, W) {
     var B = BY[by], k = B.keys.length, pitch = state.pitch, R = state.R;
     var groups = B.keys.map(function (key, i) { return { key: key, name: B.names[i], items: [] }; });
@@ -419,7 +419,7 @@ author_profile: false
   }
 
   function sizeFor(W) {
-    // Dots of at least 7px where there is room; smaller only on very narrow screens.
+    /* Dots of at least 7px where there is room; smaller only on very narrow screens. */
     state.pitch = W >= 900 ? 9 : W >= 620 ? 8 : 7;
     state.R = state.pitch / 2 - 1;
   }
@@ -427,9 +427,9 @@ author_profile: false
   function apply(by, animate) {
     var W = plot.clientWidth;
     sizeFor(W);
-    // Columns: keep the plot the same height for every grouping, so the page does not jump.
-    // Stacked rows (narrow screens): fit the grouping shown, but stay tall enough during a
-    // transition for dots coming from further down, and shrink once they have arrived.
+    /* Columns: keep the plot the same height for every grouping, so the page does not jump.
+       Stacked rows (narrow screens): fit the grouping shown, but stay tall enough during a
+       transition for dots coming from further down, and shrink once they have arrived. */
     var L = layout(by, W), H = 0, finalH = 0, cols = W >= 620;
     if (cols) Object.keys(BY).forEach(function (b) { H = Math.max(H, layout(b, W).H); });
     else H = animate && !reduce ? Math.max(L.H, state.H || 0) : L.H;
@@ -577,7 +577,7 @@ author_profile: false
   if (window.ResizeObserver) new ResizeObserver(onResize).observe(plot); else window.addEventListener("resize", onResize);
   onResize();
 
-  // Table view, built when first opened.
+  /* Table view, built when first opened. */
   var table = document.getElementById("cen-table");
   table.addEventListener("toggle", function () {
     var tb = table.querySelector("tbody"); if (!table.open || tb.childNodes.length) return;
