@@ -1,6 +1,6 @@
 ---
 layout: archive
-title: "Flagship t-SNE/UMAP plots in single-cell papers"
+title: "Data Visualization in Single Cell Biology"
 permalink: /embeddings/
 author_profile: false
 ---
@@ -8,28 +8,31 @@ author_profile: false
 <style>
   /* No author sidebar on this page, so let the content take the full width of the page. */
   #main > .archive { float: none; width: auto; margin-left: 0; margin-right: 0; padding-left: 0; padding-right: 0; }
-  /* Gallery papers in the census: a thumbnail of the paper's flagship plot stands in for its dot,
-     framed in the colour of its method. It grows when pointed at or focused, and opens a card. */
+  /* In the census every paper is a small tile of its main embedding, framed in the colour of its method;
+     pointing at one shows it enlarged in the tooltip. The gallery papers, which open a card of notes, are
+     ringed in black, and each has an invisible button over its tile so the keyboard can reach it. */
   .cen-thumbs { position: absolute; inset: 0; pointer-events: none; }
-  .cen-thumb { position: absolute; z-index: 2; display: block; box-sizing: border-box; width: var(--t, 13px); height: var(--t, 13px);
-               margin: 0; padding: 0; border: 1.5px solid #777; border-radius: 2px; background: #fff; overflow: hidden;
-               cursor: pointer; pointer-events: auto; transform: translate(-50%, -50%) translate(0px, 0px);
-               transition: width 0.18s ease, height 0.18s ease, transform 0.18s ease, border-radius 0.18s ease,
-                           box-shadow 0.18s ease, opacity 0.2s ease; }
+  .cen-thumb { position: absolute; z-index: 2; box-sizing: border-box; width: var(--t, 11px); height: var(--t, 11px);
+               margin: 0; padding: 0; border: 0; background: transparent; opacity: 0; transform: translate(-50%, -50%); }
   .cen-thumb[hidden] { display: none; }
-  /* Small, the image is zoomed past the plot's white margins so its colours fill the square. */
-  .cen-thumb img { display: block; width: 100%; height: 100%; max-width: none; margin: 0; border: 0; border-radius: 0;
-                   transform: scale(1.4); transition: transform 0.18s ease; }
-  .cen-thumb.is-big img { transform: none; }
-  .cen-thumb--t { border-color: #257de0; }
-  .cen-thumb--u { border-color: #f47230; }
-  .cen-thumb.is-big { z-index: 4; border-width: 2px; border-radius: 4px; box-shadow: 0 6px 22px rgba(0, 0, 0, 0.28); }
-  .cen-thumb--dim { opacity: 0.15; }
   .cen-thumb:focus { outline: none; }
-  .cen-thumb:focus-visible { outline: 2px solid #111; outline-offset: 2px; }
-  @media (prefers-reduced-motion: reduce) { .cen-thumb { transition: none; } }
-  .cen-dot.cen-dot--thumb { width: 11px; height: 11px; box-sizing: border-box; border: 1.5px solid #777; border-radius: 2px;
-                            background: #fff center / 140% no-repeat; }
+  .cen-thumb:focus-visible { opacity: 1; outline: 2px solid #111; outline-offset: 3px; }
+  .cen-tip.cen-tip--img { width: min(34em, 94%); display: grid; grid-template-columns: 12.5em minmax(0, 1fr); column-gap: 0.9em; }
+  .cen-tip-img { grid-row: 1 / span 6; position: relative; box-sizing: border-box; width: 12.5em; height: 12.5em; overflow: hidden;
+                 border: 2px solid #ccc; border-radius: 3px; background-color: #fff; background-repeat: no-repeat; }
+  .cen-tip-img img { display: block; width: 100%; height: 100%; max-width: none; margin: 0; }
+  .cen-tip--in { animation: cen-tip-in 0.16s ease-out; }
+  @keyframes cen-tip-in { from { opacity: 0; transform: scale(0.55); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .cen-tip--in { animation: none; } }
+  @media (max-width: 30em) {
+    .cen-tip.cen-tip--img { grid-template-columns: minmax(0, 1fr); }
+    .cen-tip-img { grid-row: auto; width: min(100%, 11em); height: auto; aspect-ratio: 1 / 1; margin-bottom: 0.6em; }
+  }
+  .cen-sw { display: inline-block; box-sizing: border-box; width: 11px; height: 11px; border: 1.5px solid #777; border-radius: 1px; background: #eee; }
+  .cen-sw--t { border-color: #257de0; }
+  .cen-sw--u { border-color: #f47230; }
+  .cen-sw--ed { border-style: dashed; background: #fff; }
+  .cen-sw--g { outline: 1.5px solid #111; outline-offset: 0.5px; }
   /* The card for one gallery paper: on narrow screens title, plot and text stack; on wide screens
      the plot sits on the left and stays in view while the text beside it is read. */
   .emb-card { box-sizing: border-box; width: min(68em, calc(100vw - 2em)); max-width: none;
@@ -72,18 +75,21 @@ author_profile: false
   .emb-role-label { font-weight: bold; }
   /* Census of all single-cell papers: dot chart with switchable groupings. */
   .cen { margin: 0 0 3em; }
-  .cen-title { margin: 0 0 0.6em; font-size: 1.25em; }
+  .cen-subtitle { margin: -0.4em 0 1.6em; font-size: 1.2em; line-height: 1.4; color: #555; }
   .cen-lede, .cen-hint, .cen-note, .cen-method { max-width: 55em; }
   .cen-lede { margin: 0 0 1.4em; line-height: 1.55; }
   .cen-n { float: left; margin: 0.05em 0.3em 0 0; font-size: 3.2em; font-weight: bold; line-height: 0.9; font-variant-numeric: tabular-nums; }
   .cen-bar { display: flex; flex-wrap: wrap; gap: 0.8em 2em; align-items: center; justify-content: space-between; margin: 0 0 1em; clear: both; }
   .cen-tabs { display: flex; flex-wrap: wrap; gap: 0.35em; align-items: center; }
-  .cen-tabs-label { margin-right: 0.3em; font-size: 0.8em; color: #666; }
-  .cen-tab { padding: 0.3em 0.8em; border: 1px solid #ccc; border-radius: 4px; background: #fff; color: #333;
-             font: inherit; font-size: 0.8em; line-height: 1.4; cursor: pointer; }
+  .cen-tabs-label { margin: 0 0.1em 0 0.9em; padding-left: 0.9em; border-left: 1px solid #ddd; font-size: 0.75em; color: #777; }
+  .cen-tab { padding: 0.25em 0.7em; border: 1px solid #ccc; border-radius: 4px; background: #fff; color: #444;
+             font: inherit; font-size: 0.75em; line-height: 1.4; cursor: pointer; }
   .cen-tab:hover { border-color: #888; }
   .cen-tab:focus-visible { outline: 2px solid #257de0; outline-offset: 2px; }
   .cen-tab[aria-pressed="true"] { background: #333; border-color: #333; color: #fff; }
+  /* The role grouping is the page's main view: a larger button that stays prominent when another is shown. */
+  .cen-tab--main { padding: 0.4em 0.95em; border: 1.5px solid #333; color: #111; font-size: 0.9em; font-weight: bold; }
+  .cen-tab-tag { margin-left: 0.5em; font-size: 0.72em; font-weight: normal; letter-spacing: 0.04em; text-transform: uppercase; opacity: 0.7; }
   .cen-legend { display: flex; flex-wrap: wrap; gap: 0.4em 1.2em; font-size: 0.8em; color: #444; }
   .cen-key { display: inline-flex; align-items: center; gap: 0.4em; cursor: default; }
   .cen-key b { font-weight: normal; color: #888; font-variant-numeric: tabular-nums; }
@@ -110,6 +116,7 @@ author_profile: false
   .cen-tip-sub { color: #555; }
   .cen-tip-role { margin-top: 0.45em; padding-top: 0.45em; border-top: 1px solid #eee; }
   .cen-tip-role--next { margin-top: 0.3em; padding-top: 0; border-top: 0; }
+  .cen-tip-hint { margin-top: 0.45em; color: #777; font-style: italic; }
   .cen-hint { margin: 0.8em 0 1.2em; font-size: 0.8em; color: #666; }
   .cen-note { font-size: 0.85em; line-height: 1.55; }
   .cen-note p { margin: 0 0 1em; }
@@ -129,7 +136,7 @@ author_profile: false
 {% assign papers = site.data.embedding_gallery | sort: "citations" | reverse %}
 {% assign cm = site.data.embedding_census.meta %}
 <section class="cen" id="census" aria-labelledby="census-title">
-  <h2 class="cen-title" id="census-title">Every single-cell paper in <i>Nature</i>, <i>Science</i> and <i>Cell</i></h2>
+  <p class="cen-subtitle" id="census-title">Analyzing the “flagship” t-SNE or UMAP embeddings from single cell papers in <i>Nature</i>, <i>Science</i>, and <i>Cell</i></p>
   <p class="cen-lede">
     <span class="cen-n">{{ cm.n }}</span>
     single-cell research papers published in the three journals from {{ cm.year_min }} to {{ cm.year_max }}
@@ -143,39 +150,40 @@ author_profile: false
 
   <div class="cen-bar">
     <div class="cen-tabs" role="group" aria-label="Group the papers by">
-      <span class="cen-tabs-label">Group by</span>
-      <button type="button" class="cen-tab" data-by="role" aria-pressed="true">Role in the analysis</button>
+      <button type="button" class="cen-tab cen-tab--main" data-by="role" aria-pressed="true">Role in the analysis <span class="cen-tab-tag">Main view</span></button>
+      <span class="cen-tabs-label">Other views</span>
       <button type="button" class="cen-tab" data-by="data" aria-pressed="false">Data embedded</button>
       <button type="button" class="cen-tab" data-by="year" aria-pressed="false">Year</button>
       <button type="button" class="cen-tab" data-by="topic" aria-pressed="false">Topic</button>
       <button type="button" class="cen-tab" data-by="cites" aria-pressed="false">Citations</button>
     </div>
     <div class="cen-legend" aria-label="Legend">
-      <span class="cen-key" data-m="t"><span class="cen-dot cen-dot--t"></span>t-SNE <b>{{ cm.methods.t }}</b></span>
-      <span class="cen-key" data-m="u"><span class="cen-dot cen-dot--u"></span>UMAP <b>{{ cm.methods.u }}</b></span>
-      <span class="cen-key cen-key--ed" data-m="ed"><span class="cen-dot cen-dot--ring"></span>Extended Data or supplement only <b>{{ cm.ed_only }}</b></span>
-      <span class="cen-key" data-m="g"><span class="cen-dot cen-dot--thumb" style="background-image: url('{{ site.baseurl }}/images/embeddings/thumbs/{{ papers.first.image | replace: '.png', '.jpg' }}')"></span>With notes <b>{{ papers.size }}</b></span>
+      <span class="cen-key" data-m="t"><span class="cen-sw cen-sw--t"></span>t-SNE <b>{{ cm.methods.t }}</b></span>
+      <span class="cen-key" data-m="u"><span class="cen-sw cen-sw--u"></span>UMAP <b>{{ cm.methods.u }}</b></span>
+      <span class="cen-key cen-key--ed" data-m="ed"><span class="cen-sw cen-sw--ed"></span>Extended Data or supplement only <b>{{ cm.ed_only }}</b></span>
+      <span class="cen-key" data-m="g"><span class="cen-sw cen-sw--g"></span>With notes <b>{{ papers.size }}</b></span>
     </div>
   </div>
 
   <div class="cen-plot" id="cen-plot">
     <canvas class="cen-canvas" role="img"
-            aria-label="Dot chart of {{ cm.n }} papers, one dot per paper, coloured by t-SNE or UMAP and grouped by the selected category. {{ papers.size }} of the papers are marked by a thumbnail of their plot, a button that opens notes on it. The table below lists the same papers."></canvas>
+            aria-label="Chart of {{ cm.n }} papers, one small thumbnail of each paper’s main embedding, framed in the colour of its method (t-SNE or UMAP) and grouped by the selected category. {{ papers.size }} of them are buttons that open notes on the plot. The table below lists the same papers."></canvas>
     <div class="cen-labels" aria-hidden="true"></div>
     <div class="cen-thumbs">
     {% for p in papers %}
       <button type="button" class="cen-thumb" data-doi="{{ p.doi }}" data-card="emb-{{ forloop.index }}" data-role="{{ p.role | escape }}"
               aria-label="{{ p.short | escape }}, {{ p.method }}: show the figure and notes" hidden>
-        <img src="{{ site.baseurl }}/images/embeddings/thumbs/{{ p.image | replace: '.png', '.jpg' }}" width="480" height="480" alt="">
       </button>
     {% endfor %}
     </div>
     <div class="cen-tip" role="tooltip" hidden></div>
   </div>
-  <p class="cen-hint">One dot per paper, coloured by the method of its main embedding (the one in the first figure that shows one).
-    Point at a dot for the paper and the reason for its classification; select it to open the paper.
-    The {{ papers.size }} papers shown by a thumbnail of their flagship plot instead are among the most cited in <i>Nature</i>:
-    point at one to enlarge it, and select it for the full figure and notes on what the plot was used for.</p>
+  {% assign n_thumbs = site.data.embedding_thumbs.keys.size | default: 0 %}
+  <p class="cen-hint">Each paper is a thumbnail of its main embedding (the one in the first figure that shows one), framed in the
+    colour of its method{% if n_thumbs < cm.n %}; the {{ cm.n | minus: n_thumbs }} without one, mostly papers whose figures are not openly shared, are dots{% endif %}.
+    Point at one to see it enlarged, with the paper and the reason for its classification; select it to open the paper.
+    The {{ papers.size }} ringed in black, among the most cited in <i>Nature</i>, open the full figure and notes on what the plot
+    was used for.</p>
 
   <div class="cen-note" data-for="role">
     <dl class="cen-defs">
@@ -252,7 +260,7 @@ author_profile: false
       the passages that mention the embedding: the methods, the results text and the figure legends. A second reading
       went over the full sentences of every paper whose passages used words such as removed, merged, doublet,
       inspection or DBSCAN, and every call of the two most involved roles was checked again. The
-      {{ cm.gallery_compared }} gallery papers (the ones shown by thumbnails) whose methods could be read
+      {{ cm.gallery_compared }} gallery papers (the ones ringed in black) whose methods could be read
       were classified by hand first, from the whole paper. The census’s reading of the excerpts agreed with
       {{ cm.gallery_agree }} of them. Of the other two, one was credited with a computation on its embedding but not
       with the part the embedding played in deciding its subclusters, and one display-only paper was read as arguing
@@ -273,15 +281,25 @@ author_profile: false
       it contains.
     </p>
     <p>
-      <b>The gallery</b> of papers shown by thumbnails was chosen and read by hand: the {{ papers.size }} most cited
+      <b>The gallery</b>, the papers ringed in black that open a card of notes, was chosen and read by hand: the {{ papers.size }} most cited
       research articles in <i>Nature</i> itself (not its sister journals) whose main subject is single-cell -omics data
       or a method built on it, and which show a t-SNE or UMAP of single cells in a main or Extended Data figure, ranked
       by citations from <a href="https://openalex.org">OpenAlex</a> retrieved 13 December 2026. The census casts a
       wider net: one <i>Nature</i> paper in it that is not in the gallery, Helmink 2020, is cited more than all but two
-      of those that are. Each thumbnail shows the paper’s flagship embedding: where a paper has several, the one that shows the
+      of those that are. A gallery thumbnail shows the paper’s flagship embedding: where a paper has several, the one that shows the
       whole dataset, which is not always the one the census classifies. The notes on each embedding’s role are drawn
       from the paper’s own methods, results text and figure captions; where a paper is silent, the note says so and
-      does not guess. The figures are cropped from the cited papers and are the property of their authors and publishers.
+      does not guess.
+    </p>
+    <p>
+      <b>The other thumbnails</b> were cut by Claude from the figure the census classifies: the paper’s first figure
+      with a t-SNE or UMAP, as published on nature.com for <i>Nature</i> and as deposited in PubMed Central’s
+      open-access collection for <i>Cell</i> and <i>Science</i>. Where that figure has several embeddings, the crop
+      is one of them, usually the first or the one that shows all the cells, and it may catch labels or a sliver of
+      the panel next to it. Every crop was checked by eye. {% if n_thumbs < cm.n %}The {{ cm.n | minus: n_thumbs }} papers
+      without one are mostly <i>Cell</i> and <i>Science</i> author manuscripts, which PubMed Central shares as text
+      without figure files; they are drawn as dots. {% endif %}All figures are the property of their authors and
+      publishers.
     </p>
   </details>
 
@@ -343,6 +361,16 @@ author_profile: false
              ed: a[7], role: a[8], topic: a[9], why: a[10], doi: a[11], gallery: a[12],
              data: a[13], kind: a[14], what: a[15] };
   });
+  /* Thumbnails: every paper's small tile in one sprite sheet (the atlas), drawn in the chart, and a
+     larger image per paper shown in the tooltip. Papers without one are drawn as dots. */
+  var TH = {{ site.data.embedding_thumbs | jsonify }} || { tile: 32, cols: 1, keys: [] };
+  var BASE = "{{ site.baseurl }}/images/embeddings/", VER = TH.v ? "?v=" + TH.v : "";
+  var tileAt = {};
+  TH.keys.forEach(function (k, i) { tileAt[k] = i; });
+  P.forEach(function (p) { p.tile = tileAt.hasOwnProperty(p.key) ? tileAt[p.key] : -1; });
+  var atlas = new Image(), atlasRows = Math.max(1, Math.ceil(TH.keys.length / TH.cols)), atlasReady = false;
+  atlas.onload = function () { atlasReady = true; if (state.W) draw(); };
+  if (TH.keys.length) atlas.src = BASE + "census-atlas.jpg" + VER;
   var JOURNAL = { N: "Nature", S: "Science", C: "Cell" };
   var METHOD = { t: "t-SNE", u: "UMAP" };
   var COLOR = { t: "#257de0", u: "#f47230" };
@@ -428,8 +456,8 @@ author_profile: false
   }
 
   function sizeFor(W) {
-    /* Dots of at least 7px where there is room; smaller only on very narrow screens. */
-    state.pitch = W >= 900 ? 9 : W >= 620 ? 8 : 7;
+    /* Tiles of 13px where there is room, down to 8px on narrow screens. */
+    state.pitch = W >= 1100 ? 14 : W >= 900 ? 13 : W >= 620 ? 11 : 9;
     state.R = state.pitch / 2 - 1;
   }
 
@@ -499,22 +527,35 @@ author_profile: false
   }
 
   function draw() {
-    var R = state.R;
+    var R = state.R, s = state.pitch - 1, T = TH.tile, C = TH.cols, f = state.focusM;
     ctx.clearRect(0, 0, state.W, state.H);
     P.forEach(function (p) {
-      if (p.thumb) return;
-      var dim = state.focusM && !(state.focusM === p.method || (state.focusM === "ed" && p.ed));
+      var dim = f && !(f === p.method || (f === "ed" && p.ed) || (f === "g" && p.thumb));
       ctx.globalAlpha = dim ? 0.15 : 1;
+      if (atlasReady && p.tile >= 0) {
+        /* The paper's tile, framed in its method's colour (dashed if the embedding is only in Extended
+           Data or a supplement), with a black ring round the gallery papers. */
+        var x0 = Math.round(p.x - s / 2), y0 = Math.round(p.y - s / 2);
+        ctx.drawImage(atlas, (p.tile % C) * T, Math.floor(p.tile / C) * T, T, T, x0, y0, s, s);
+        ctx.lineWidth = 1.5; ctx.strokeStyle = COLOR[p.method];
+        if (p.ed) ctx.setLineDash([2, 1.5]);
+        ctx.strokeRect(x0 + 0.75, y0 + 0.75, s - 1.5, s - 1.5);
+        if (p.ed) ctx.setLineDash([]);
+        if (p.thumb) { ctx.strokeStyle = "#111"; ctx.strokeRect(x0 - 0.75, y0 - 0.75, s + 1.5, s + 1.5); }
+        return;
+      }
       ctx.beginPath();
       ctx.arc(p.x, p.y, p.ed ? R - 0.75 : R, 0, 2 * Math.PI);
       if (p.ed) { ctx.fillStyle = "#fff"; ctx.fill(); ctx.lineWidth = 1.5; ctx.strokeStyle = COLOR[p.method]; ctx.stroke(); }
       else { ctx.fillStyle = COLOR[p.method]; ctx.fill(); }
+      if (p.thumb) { ctx.beginPath(); ctx.arc(p.x, p.y, R + 1, 0, 2 * Math.PI); ctx.lineWidth = 1.5; ctx.strokeStyle = "#111"; ctx.stroke(); }
     });
     ctx.globalAlpha = 1;
     if (state.hover) {
       var h = state.hover;
-      ctx.beginPath(); ctx.arc(h.x, h.y, R + 2.5, 0, 2 * Math.PI);
-      ctx.lineWidth = 2; ctx.strokeStyle = "#222"; ctx.stroke();
+      ctx.lineWidth = 2; ctx.strokeStyle = "#222";
+      if (atlasReady && h.tile >= 0) ctx.strokeRect(Math.round(h.x - s / 2) - 2.5, Math.round(h.y - s / 2) - 2.5, s + 5, s + 5);
+      else { ctx.beginPath(); ctx.arc(h.x, h.y, R + 2.5, 0, 2 * Math.PI); ctx.stroke(); }
     }
     placeThumbs();
   }
@@ -522,7 +563,6 @@ author_profile: false
   function nearest(mx, my) {
     var best = null, bd = state.pitch * state.pitch * 1.2;
     P.forEach(function (p) {
-      if (p.thumb) return;
       var dx = p.x - mx, dy = p.y - my, d2 = dx * dx + dy * dy;
       if (d2 < bd) { bd = d2; best = p; }
     });
@@ -533,8 +573,29 @@ author_profile: false
     var el = document.createElement("div"); el.className = cls; el.textContent = text; parent.appendChild(el); return el;
   }
 
+  /* The tooltip is rebuilt only when it moves to another paper; it grows in from the pointer when it appears. */
+  var tipFor = null;
   function showTip(p, mx, my) {
+    if (tipFor === p && !tip.hidden) { placeTip(mx, my); return; }
+    var fresh = tip.hidden;
+    tipFor = p;
     tip.textContent = "";
+    tip.className = "cen-tip" + (p.tile >= 0 ? " cen-tip--img" : "");
+    if (p.tile >= 0) {
+      /* The enlarged plot. Until it has loaded, the chart's own tile stands in, scaled up. */
+      var box = document.createElement("div"), C = TH.cols, tx = p.tile % C, ty = Math.floor(p.tile / C);
+      box.className = "cen-tip-img";
+      box.style.borderColor = COLOR[p.method];
+      if (p.ed) box.style.borderStyle = "dashed";
+      if (atlasReady) {
+        box.style.backgroundImage = "url(" + atlas.src + ")";
+        box.style.backgroundSize = (C * 100) + "% " + (atlasRows * 100) + "%";
+        box.style.backgroundPosition = (C > 1 ? tx / (C - 1) * 100 : 0) + "% " + (atlasRows > 1 ? ty / (atlasRows - 1) * 100 : 0) + "%";
+      }
+      var im = document.createElement("img");
+      im.alt = ""; im.src = BASE + "census/" + p.key + ".jpg" + VER;
+      box.appendChild(im); tip.appendChild(box);
+    }
     var m = row(tip, "cen-tip-meta", "");
     var key = document.createElement("span"); key.className = "cen-tip-key" + (p.ed ? " cen-tip-key--ring" : "");
     key.style.borderColor = COLOR[p.method]; if (!p.ed) key.style.background = COLOR[p.method];
@@ -550,25 +611,46 @@ author_profile: false
     var r = row(tip, "cen-tip-role cen-tip-role--next", "");
     var b = document.createElement("b"); b.textContent = label(ROLES, p.role) + ". "; r.appendChild(b);
     r.appendChild(document.createTextNode(p.why));
+    if (lastType !== "mouse") row(tip, "cen-tip-hint", p.thumb ? "Tap again for the figure and notes." : "Tap again to open the paper.");
     tip.hidden = false;
+    placeTip(mx, my);
+    if (fresh && !reduce) { void tip.offsetWidth; tip.classList.add("cen-tip--in"); }
+  }
+
+  function placeTip(mx, my) {
     var tw = tip.offsetWidth, th = tip.offsetHeight;
     var x = mx + 14, yy = my + 14;
     if (x + tw > state.W) x = Math.max(0, mx - tw - 14);
     if (yy + th > state.H) yy = Math.max(0, my - th - 14);
     tip.style.left = x + "px"; tip.style.top = yy + "px";
+    tip.style.transformOrigin = (x >= mx ? "left" : "right") + " " + (yy >= my ? "top" : "bottom");
   }
 
   canvas.addEventListener("pointermove", function (e) {
-    if (big) shrink();
     var rect = canvas.getBoundingClientRect(), mx = e.clientX - rect.left, my = e.clientY - rect.top;
     var p = nearest(mx, my);
     if (p !== state.hover) { state.hover = p; draw(); }
     canvas.style.cursor = p ? "pointer" : "default";
     if (p) showTip(p, mx, my); else tip.hidden = true;
   });
-  canvas.addEventListener("pointerleave", function () { state.hover = null; tip.hidden = true; draw(); });
+  /* A touch has no hover: the first tap on a paper shows its tooltip and a second tap on the same paper opens it. */
+  var lastType = "mouse", tapOpen = null;
+  canvas.addEventListener("pointerdown", function (e) {
+    lastType = e.pointerType || "mouse";
+    if (lastType === "mouse") return;
+    var rect = canvas.getBoundingClientRect(), mx = e.clientX - rect.left, my = e.clientY - rect.top;
+    var p = nearest(mx, my);
+    tapOpen = p && p === state.hover && !tip.hidden ? p : null;
+    if (p !== state.hover) { state.hover = p; draw(); }
+    if (p) showTip(p, mx, my); else tip.hidden = true;
+  });
+  canvas.addEventListener("pointerleave", function (e) {
+    if (e.pointerType && e.pointerType !== "mouse") return;
+    state.hover = null; tip.hidden = true; draw();
+  });
   canvas.addEventListener("click", function () {
-    var p = state.hover; if (!p) return;
+    var p = lastType === "mouse" ? state.hover : tapOpen; if (!p) return;
+    tapOpen = null;
     if (p.thumb) openCard(p);
     else window.open("https://doi.org/" + p.doi, "_blank", "noopener");
   });
@@ -588,61 +670,26 @@ author_profile: false
     k.addEventListener("pointerleave", function () { state.focusM = null; draw(); });
   });
 
-  /* Gallery papers: a thumbnail of the paper's flagship plot stands in for its dot. It grows when
-     pointed at or focused from the keyboard, and selecting it opens a card with the full figure and
-     notes. Cards are linkable as #emb-N, the anchors of the old list. */
+  /* Gallery papers open a card with the full figure and notes. Each has an invisible button over its
+     tile so the keyboard can reach it; the pointer goes through to the chart. Cards are linkable as
+     #emb-N, the anchors of the old list. */
   var thumbLayer = plot.querySelector(".cen-thumbs");
   var card = document.getElementById("emb-card");
   var cardBody = card.querySelector(".emb-card-in");
-  var thumbs = [], byDoi = {}, byCard = {}, big = null, shown = null, opener = null, keyNav = false;
+  var thumbs = [], byDoi = {}, byCard = {}, shown = null, opener = null, keyNav = false;
   P.forEach(function (p) { if (p.doi) byDoi[p.doi.toLowerCase()] = p; });
 
   function placeThumbs() {
     if (!thumbs) return;
-    var m = state.focusM;
-    thumbLayer.style.setProperty("--t", (state.pitch + 4) + "px");
-    thumbs.forEach(function (p) {
-      p.thumb.style.left = p.x + "px"; p.thumb.style.top = p.y + "px";
-      p.thumb.classList.toggle("cen-thumb--dim", !!m && !(m === "g" || m === p.method || (m === "ed" && p.ed)));
-    });
-  }
-
-  function grow(p) {
-    if (big && big !== p) shrink();
-    if (state.hover) { state.hover = null; draw(); }
-    big = p;
-    /* Enlarge about the dot, but keep the whole image inside the plot. */
-    var el = p.thumb, S = Math.round(Math.min(180, state.W * 0.42)), h = S / 2;
-    var cx = Math.min(Math.max(p.x, h), state.W - h), cy = Math.min(Math.max(p.y, h), Math.max(h, state.H - h));
-    el.classList.add("is-big");
-    el.style.width = S + "px"; el.style.height = S + "px";
-    el.style.transform = "translate(-50%, -50%) translate(" + (cx - p.x) + "px, " + (cy - p.y) + "px)";
-    /* The tooltip goes beside the enlarged image if there is room, otherwise below or above it. */
-    showTip(p, 0, 0);
-    var tw = tip.offsetWidth, th = tip.offsetHeight, gap = 10, x = null, y;
-    if (cx + h + gap + tw <= state.W) x = cx + h + gap;
-    else if (cx - h - gap - tw >= 0) x = cx - h - gap - tw;
-    if (x !== null) y = Math.max(0, Math.min(cy - h, state.H - th));
-    else {
-      x = Math.max(0, Math.min(cx - tw / 2, state.W - tw));
-      y = cy + h + gap + th <= state.H ? cy + h + gap : Math.max(0, cy - h - gap - th);
-    }
-    tip.style.left = x + "px"; tip.style.top = y + "px";
-  }
-
-  function shrink() {
-    if (!big) return;
-    var el = big.thumb;
-    el.classList.remove("is-big");
-    el.style.width = ""; el.style.height = ""; el.style.transform = "";
-    big = null; tip.hidden = true;
+    thumbLayer.style.setProperty("--t", (state.pitch + 1) + "px");
+    thumbs.forEach(function (p) { p.thumb.style.left = p.x + "px"; p.thumb.style.top = p.y + "px"; });
   }
 
   function openCard(p) {
     var art = document.getElementById(p.thumb.getAttribute("data-card"));
     if (!art) return;
     if (typeof card.showModal !== "function") { window.open("https://doi.org/" + p.doi, "_blank", "noopener"); return; }
-    shrink();
+    tip.hidden = true; state.hover = null; draw();
     if (shown) shown.hidden = true;
     art.hidden = false; shown = art; opener = p.thumb;
     card.setAttribute("aria-labelledby", art.id + "-title");
@@ -658,16 +705,10 @@ author_profile: false
     if (!p) return;
     p.thumb = el;
     p.why = el.getAttribute("data-role") + ". Checked by hand; select for the full figure and notes.";
-    el.classList.add("cen-thumb--" + p.method);
     el.hidden = false;
     thumbs.push(p); byCard[el.getAttribute("data-card")] = p;
-    /* Touch has no hover: a tap goes straight to the card. Wait for regrouping to settle. */
-    var point = function (e) { if (e.pointerType !== "touch" && big !== p && !state.anim) grow(p); };
-    el.addEventListener("pointerenter", point);
-    el.addEventListener("pointermove", point);
-    el.addEventListener("pointerleave", function () { if (big === p) shrink(); });
-    el.addEventListener("focus", function () { if (keyNav) grow(p); });
-    el.addEventListener("blur", function () { if (big === p) shrink(); });
+    el.addEventListener("focus", function () { if (keyNav) { state.hover = p; draw(); showTip(p, p.x, p.y); } });
+    el.addEventListener("blur", function () { if (state.hover === p) { state.hover = null; tip.hidden = true; draw(); } });
     el.addEventListener("click", function () { openCard(p); });
   });
 
