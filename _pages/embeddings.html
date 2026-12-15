@@ -18,6 +18,8 @@ author_profile: false
   .cen-thumb:focus { outline: none; }
   .cen-thumb:focus-visible { opacity: 1; outline: 2px solid #111; outline-offset: 3px; }
   .cen-tip.cen-tip--img { width: min(34em, 94%); display: grid; grid-template-columns: 12.5em minmax(0, 1fr); column-gap: 0.9em; }
+  /* The display above would otherwise override `hidden` and leave the tooltip on screen once the pointer has gone. */
+  .cen-tip[hidden], .cen-tip.cen-tip--img[hidden] { display: none; }
   .cen-tip-img { grid-row: 1 / span 6; position: relative; box-sizing: border-box; width: 12.5em; height: 12.5em; overflow: hidden;
                  border: 2px solid #ccc; border-radius: 3px; background-color: #fff; background-repeat: no-repeat; }
   .cen-tip-img img { display: block; width: 100%; height: 100%; max-width: none; margin: 0; }
@@ -68,6 +70,15 @@ author_profile: false
     .emb-fig { align-self: start; position: sticky; top: 0; margin: 0; }
   }
   @media (max-width: 40em) { .emb-card-in { padding: 1.4em 1.1em; } }
+  /* The card of a census paper, built from the census's record of it: narrower, its thumbnail beside the text. */
+  .emb-card--cen { width: min(54em, calc(100vw - 2em)); }
+  .emb-item--cen .emb-fig img { width: min(100%, 300px); max-height: none; }
+  .emb-noimg { box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; gap: 0.8em;
+               width: min(100%, 300px); aspect-ratio: 1 / 1; margin: 0 auto; padding: 1.4em; border: 1px dashed #bbb;
+               color: #666; font-size: 0.8em; line-height: 1.5; text-align: center; }
+  .emb-legend { margin: 0.9em 0 0; font-size: 0.8em; line-height: 1.5; color: #555; }
+  .emb-status { margin: 1.2em 0 0; padding-top: 0.8em; border-top: 1px solid #eee; font-size: 0.72em; line-height: 1.5; color: #777; }
+  @media (min-width: 50em) { .emb-item--cen { grid-template-columns: minmax(0, 300px) minmax(0, 1fr); } }
   .emb-tag { display: inline-block; padding: 0 0.5em; margin-right: 0.3em; border: 1px solid #999; border-radius: 3px; font-size: 0.9em; white-space: nowrap; }
   .emb-tag--ed { border-style: dashed; color: #555; }
   .emb-note { color: #555; }
@@ -161,13 +172,13 @@ author_profile: false
       <span class="cen-key" data-m="t"><span class="cen-sw cen-sw--t"></span>t-SNE <b>{{ cm.methods.t }}</b></span>
       <span class="cen-key" data-m="u"><span class="cen-sw cen-sw--u"></span>UMAP <b>{{ cm.methods.u }}</b></span>
       <span class="cen-key cen-key--ed" data-m="ed"><span class="cen-sw cen-sw--ed"></span>Extended Data or supplement only <b>{{ cm.ed_only }}</b></span>
-      <span class="cen-key" data-m="g"><span class="cen-sw cen-sw--g"></span>With notes <b>{{ papers.size }}</b></span>
+      <span class="cen-key" data-m="g"><span class="cen-sw cen-sw--g"></span>Read in full by hand <b>{{ papers.size }}</b></span>
     </div>
   </div>
 
   <div class="cen-plot" id="cen-plot">
     <canvas class="cen-canvas" role="img"
-            aria-label="Chart of {{ cm.n }} papers, one small thumbnail of each paper’s main embedding, framed in the colour of its method (t-SNE or UMAP) and grouped by the selected category. {{ papers.size }} of them are buttons that open notes on the plot. The table below lists the same papers."></canvas>
+            aria-label="Chart of {{ cm.n }} papers, one small thumbnail of each paper’s main embedding, framed in the colour of its method (t-SNE or UMAP) and grouped by the selected category. Selecting a paper opens a card about it. The table below lists the same papers, each linked to its card."></canvas>
     <div class="cen-labels" aria-hidden="true"></div>
     <div class="cen-thumbs">
     {% for p in papers %}
@@ -181,9 +192,9 @@ author_profile: false
   {% assign n_thumbs = site.data.embedding_thumbs.keys.size | default: 0 %}
   <p class="cen-hint">Each paper is a thumbnail of its main embedding (the one in the first figure that shows one), framed in the
     colour of its method{% if n_thumbs < cm.n %}; the {{ cm.n | minus: n_thumbs }} without one, mostly papers whose figures are not openly shared, are dots{% endif %}.
-    Point at one to see it enlarged, with the paper and the reason for its classification; select it to open the paper.
-    The {{ papers.size }} ringed in black, among the most cited in <i>Nature</i>, open the full figure and notes on what the plot
-    was used for.</p>
+    Point at one to see it enlarged, with the paper and the reason for its classification; select it to open its card, with the
+    figure the thumbnail comes from and what the census found. The {{ papers.size }} ringed in black, among the most cited in
+    <i>Nature</i>, were read in full by hand, and their cards carry notes on what the plot was used for.</p>
 
   <div class="cen-note" data-for="role">
     <dl class="cen-defs">
@@ -293,13 +304,21 @@ author_profile: false
     </p>
     <p>
       <b>The other thumbnails</b> were cut by Claude from the figure the census classifies: the paper’s first figure
-      with a t-SNE or UMAP, as published on nature.com for <i>Nature</i> and as deposited in PubMed Central’s
-      open-access collection for <i>Cell</i> and <i>Science</i>. Where that figure has several embeddings, the crop
+      with a t-SNE or UMAP, as published on nature.com for <i>Nature</i> and as deposited in PubMed Central for
+      <i>Cell</i> and <i>Science</i>. Where that figure has several embeddings, the crop
       is one of them, usually the first or the one that shows all the cells, and it may catch labels or a sliver of
       the panel next to it. Every crop was checked by eye. {% if n_thumbs < cm.n %}The {{ cm.n | minus: n_thumbs }} papers
-      without one are mostly <i>Cell</i> and <i>Science</i> author manuscripts, which PubMed Central shares as text
-      without figure files; they are drawn as dots. {% endif %}All figures are the property of their authors and
-      publishers.
+      without one are almost all <i>Cell</i> and <i>Science</i> author manuscripts: PubMed Central’s open-access
+      collection holds them as text without figure files, and its website does not allow their figures to be
+      downloaded automatically. They are drawn as dots, and their cards link to the figure. {% endif %}All figures
+      are the property of their authors and publishers.
+    </p>
+    <p>
+      <b>Cards.</b> Every paper opens a card. For the {{ papers.size }} gallery papers it holds the notes written by
+      hand from the whole paper. For the others it gathers what the census recorded: the figure the thumbnail comes
+      from, with the passage of its legend that names the embedding, the data embedded and the role assigned, each
+      with the census’s reason. Those cards say that they have not been checked by hand, and are filled in as papers
+      are read in full.
     </p>
   </details>
 
@@ -349,6 +368,7 @@ author_profile: false
       </div>
     </article>
   {% endfor %}
+    <article class="emb-item emb-item--cen" id="emb-cen" hidden></article>
   </div>
 </dialog>
 
@@ -560,11 +580,13 @@ author_profile: false
     placeThumbs();
   }
 
-  function nearest(mx, my) {
-    var best = null, bd = state.pitch * state.pitch * 1.2;
+  /* The paper under the pointer: the one whose tile, with half the gap round it, contains the point, so that
+     the tooltip goes as soon as the pointer leaves the tile. A finger gets `slack` more room on every side. */
+  function nearest(mx, my, slack) {
+    var h = state.pitch / 2 + (slack || 0), best = null, bd = Infinity;
     P.forEach(function (p) {
-      var dx = p.x - mx, dy = p.y - my, d2 = dx * dx + dy * dy;
-      if (d2 < bd) { bd = d2; best = p; }
+      var dx = Math.abs(p.x - mx), dy = Math.abs(p.y - my), d2 = dx * dx + dy * dy;
+      if (dx <= h && dy <= h && d2 < bd) { bd = d2; best = p; }
     });
     return best;
   }
@@ -611,7 +633,7 @@ author_profile: false
     var r = row(tip, "cen-tip-role cen-tip-role--next", "");
     var b = document.createElement("b"); b.textContent = label(ROLES, p.role) + ". "; r.appendChild(b);
     r.appendChild(document.createTextNode(p.why));
-    if (lastType !== "mouse") row(tip, "cen-tip-hint", p.thumb ? "Tap again for the figure and notes." : "Tap again to open the paper.");
+    if (lastType !== "mouse") row(tip, "cen-tip-hint", "Tap again to open its card.");
     tip.hidden = false;
     placeTip(mx, my);
     if (fresh && !reduce) { void tip.offsetWidth; tip.classList.add("cen-tip--in"); }
@@ -627,6 +649,8 @@ author_profile: false
   }
 
   canvas.addEventListener("pointermove", function (e) {
+    loadCards();
+    if (e.pointerType && e.pointerType !== "mouse") return;
     var rect = canvas.getBoundingClientRect(), mx = e.clientX - rect.left, my = e.clientY - rect.top;
     var p = nearest(mx, my);
     if (p !== state.hover) { state.hover = p; draw(); }
@@ -639,7 +663,7 @@ author_profile: false
     lastType = e.pointerType || "mouse";
     if (lastType === "mouse") return;
     var rect = canvas.getBoundingClientRect(), mx = e.clientX - rect.left, my = e.clientY - rect.top;
-    var p = nearest(mx, my);
+    var p = nearest(mx, my, state.pitch / 2);
     tapOpen = p && p === state.hover && !tip.hidden ? p : null;
     if (p !== state.hover) { state.hover = p; draw(); }
     if (p) showTip(p, mx, my); else tip.hidden = true;
@@ -648,11 +672,16 @@ author_profile: false
     if (e.pointerType && e.pointerType !== "mouse") return;
     state.hover = null; tip.hidden = true; draw();
   });
+  /* Scrolling moves the chart under a still pointer, so the tooltip goes too, unless the keyboard put it there. */
+  window.addEventListener("scroll", function () {
+    if (tip.hidden && !state.hover) return;
+    if (document.activeElement && document.activeElement.classList.contains("cen-thumb")) return;
+    state.hover = null; tip.hidden = true; tapOpen = null; draw();
+  }, { passive: true });
   canvas.addEventListener("click", function () {
     var p = lastType === "mouse" ? state.hover : tapOpen; if (!p) return;
     tapOpen = null;
-    if (p.thumb) openCard(p);
-    else window.open("https://doi.org/" + p.doi, "_blank", "noopener");
+    openCard(p, null);
   });
 
   tabs.forEach(function (t) {
@@ -670,14 +699,88 @@ author_profile: false
     k.addEventListener("pointerleave", function () { state.focusM = null; draw(); });
   });
 
-  /* Gallery papers open a card with the full figure and notes. Each has an invisible button over its
-     tile so the keyboard can reach it; the pointer goes through to the chart. Cards are linkable as
-     #emb-N, the anchors of the old list. */
+  /* Every paper opens a card. The gallery papers' cards, written by hand, are in the page; each has an
+     invisible button over its tile so the keyboard can reach it (the pointer goes through to the chart), and
+     is linkable as #emb-N, the anchors of the old list. The other papers share one card, built from the
+     census's record and from embeddings/cards.json, fetched when first needed; it is linkable as #P0123. */
   var thumbLayer = plot.querySelector(".cen-thumbs");
   var card = document.getElementById("emb-card");
   var cardBody = card.querySelector(".emb-card-in");
-  var thumbs = [], byDoi = {}, byCard = {}, shown = null, opener = null, keyNav = false;
-  P.forEach(function (p) { if (p.doi) byDoi[p.doi.toLowerCase()] = p; });
+  var cenArt = document.getElementById("emb-cen");
+  var thumbs = [], byDoi = {}, byKey = {}, byCard = {}, shown = null, shownP = null, opener = null, keyNav = false;
+  P.forEach(function (p) { byKey[p.key] = p; if (p.doi) byDoi[p.doi.toLowerCase()] = p; });
+
+  var CARDS = null, cardsWait = [], cardsAsked = false;
+  function loadCards(cb) {
+    if (CARDS) { if (cb) cb(); return; }
+    if (cb) cardsWait.push(cb);
+    if (cardsAsked || !window.fetch) return;
+    cardsAsked = true;
+    fetch("{{ site.baseurl }}/embeddings/cards.json?v={{ site.time | date: '%s' }}")
+      .then(function (r) { return r.ok ? r.json() : {}; })
+      .catch(function () { return {}; })
+      .then(function (j) { CARDS = j || {}; cardsWait.splice(0).forEach(function (f) { f(); }); });
+  }
+
+  var NOIMG = {
+    am: "PubMed Central holds this paper as an author manuscript. Its figures are not in PubMed Central’s open-access collection, and could not be downloaded automatically.",
+    wrong: "The figure file found for this paper does not show its embedding.",
+    none: "No figure file has been found for this paper."
+  };
+  function el(tag, cls, text, parent) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function link(text, href, parent) { var a = el("a", null, text, parent); a.href = href; return a; }
+  function txt(t, parent) { parent.appendChild(document.createTextNode(t)); }
+  function stop(t) { t = String(t || "").trim(); return t && !/[.!?…]$/.test(t) ? t + "." : t; }
+
+  /* The card of a census paper: what the census recorded, and any notes added since (desc, cells, eda, note,
+     checked in cards.json). Before cards.json has arrived it shows the census record alone. */
+  function fillCard(p) {
+    var c = (CARDS && CARDS[p.key]) || {}, where = p.journal === "N" ? "nature.com" : "PubMed Central";
+    var figName = c.fig || "the figure";
+    cenArt.textContent = "";
+    var head = el("div", "emb-headwrap", null, cenArt);
+    var h = el("h3", "emb-title", null, head); h.id = "emb-cen-title";
+    link(p.title, "https://doi.org/" + p.doi, h);
+    el("div", "emb-meta", (c.au || p.author + " et al.") + ". " + (c.ref || JOURNAL[p.journal] + " (" + p.year + ")") + ". " +
+       fmt(p.cites) + " citations. " + label(TOPICS, p.topic) + ".", head);
+
+    var fig = el("figure", "emb-fig", null, cenArt);
+    if (p.tile >= 0) {
+      var im = el("img", null, null, fig);
+      im.src = BASE + "census/" + p.key + ".jpg" + VER; im.width = im.height = 300;
+      im.alt = METHOD[p.method] + " plot from " + figName + " of " + p.title;
+      var cap = el("figcaption", "emb-credit", "Cropped from " + figName + " of the paper", fig);
+      if (c.src) { txt(" (", cap); link("the whole figure", c.src, cap); txt(")", cap); }
+      txt("; the figure is the property of its authors and publisher.", cap);
+    } else {
+      var box = el("div", "emb-noimg", null, fig);
+      el("span", null, "No image of this embedding yet. " + (NOIMG[c.noimg] || ""), box);
+      if (c.src) link("See " + figName + " on " + where, c.src, el("span", null, null, box));
+    }
+
+    var body = el("div", "emb-body", null, cenArt);
+    var pc = el("p", "emb-cap", null, body);
+    el("span", "emb-tag", METHOD[p.method], pc); txt(" ", pc);
+    if (p.ed) { el("span", "emb-tag emb-tag--ed", p.journal === "N" ? "Extended Data only" : "Supplement only", pc); txt(" ", pc); }
+    if (c.fig) { el("b", null, c.fig + ".", pc); txt(" ", pc); }
+    if (c.desc) txt(stop(c.desc) + " ", pc);
+    txt("Embedded: " + (c.cells ? stop(c.cells) : label(DATA, p.data) + (p.data === "rna" && KIND[p.kind] ? ", " + KIND[p.kind] : "") +
+        (p.what ? ": " + stop(p.what) : ".")), pc);
+    if (c.note) { txt(" ", pc); el("span", "emb-note", c.note, pc); }
+    if (c.leg) el("p", "emb-legend", "From the legend: “" + c.leg + "”", body);
+    var role = el("p", "emb-role", null, body);
+    el("span", "emb-role-label", "Role in the analysis: " + label(ROLES, p.role).toLowerCase() + ".", role);
+    txt(" " + stop(c.eda || p.why), role);
+    if (!c.checked) el("p", "emb-status", "Not yet read in full. The data embedded and the role were classified by Claude, an AI model, " +
+      "from excerpts of the paper (its figure legends, and the methods and results passages that mention the embedding), " +
+      "and have not been checked by hand.", body);
+  }
 
   function placeThumbs() {
     if (!thumbs) return;
@@ -685,17 +788,22 @@ author_profile: false
     thumbs.forEach(function (p) { p.thumb.style.left = p.x + "px"; p.thumb.style.top = p.y + "px"; });
   }
 
-  function openCard(p) {
-    var art = document.getElementById(p.thumb.getAttribute("data-card"));
-    if (!art) return;
+  function openCard(p, from) {
     if (typeof card.showModal !== "function") { window.open("https://doi.org/" + p.doi, "_blank", "noopener"); return; }
+    var art = p.thumb ? document.getElementById(p.thumb.getAttribute("data-card")) : cenArt;
+    if (!art) return;
     tip.hidden = true; state.hover = null; draw();
+    if (!p.thumb) {
+      fillCard(p);
+      if (!CARDS) loadCards(function () { if (shownP === p && card.open) fillCard(p); });
+    }
     if (shown) shown.hidden = true;
-    art.hidden = false; shown = art; opener = p.thumb;
+    art.hidden = false; shown = art; shownP = p; opener = from || p.thumb || null;
+    card.classList.toggle("emb-card--cen", !p.thumb);
     card.setAttribute("aria-labelledby", art.id + "-title");
     if (!card.open) card.showModal();
     cardBody.scrollTop = 0;
-    if (window.history && history.replaceState) history.replaceState(null, "", "#" + art.id);
+    if (window.history && history.replaceState) history.replaceState(null, "", "#" + (p.thumb ? art.id : p.key));
   }
 
   document.addEventListener("keydown", function () { keyNav = true; }, true);
@@ -709,7 +817,7 @@ author_profile: false
     thumbs.push(p); byCard[el.getAttribute("data-card")] = p;
     el.addEventListener("focus", function () { if (keyNav) { state.hover = p; draw(); showTip(p, p.x, p.y); } });
     el.addEventListener("blur", function () { if (state.hover === p) { state.hover = null; tip.hidden = true; draw(); } });
-    el.addEventListener("click", function () { openCard(p); });
+    el.addEventListener("click", function () { openCard(p, el); });
   });
 
   card.querySelector(".emb-card-close").addEventListener("click", function () { card.close(); });
@@ -718,8 +826,8 @@ author_profile: false
     if (window.history && history.replaceState) history.replaceState(null, "", location.pathname + location.search);
     if (opener) opener.focus({ preventScroll: true });
   });
-  var deep = /^#(emb-\d+)$/.exec(location.hash);
-  if (deep && byCard[deep[1]]) openCard(byCard[deep[1]]);
+  var deep = /^#(emb-\d+|P\d+)$/.exec(location.hash);
+  if (deep && (byCard[deep[1]] || byKey[deep[1]])) openCard(byCard[deep[1]] || byKey[deep[1]], null);
 
   var lastW = 0;
   var onResize = function () { var W = plot.clientWidth; if (W && W !== lastW) { lastW = W; apply(state.by, false); } };
@@ -730,10 +838,12 @@ author_profile: false
   var table = document.getElementById("cen-table");
   table.addEventListener("toggle", function () {
     var tb = table.querySelector("tbody"); if (!table.open || tb.childNodes.length) return;
+    loadCards();
     P.slice().sort(function (a, b) { return b.cites - a.cites; }).forEach(function (p) {
       var tr = document.createElement("tr");
       var td = document.createElement("td"), a = document.createElement("a");
-      a.href = "https://doi.org/" + p.doi; a.textContent = p.title; td.appendChild(a);
+      a.href = "#" + (p.thumb ? p.thumb.getAttribute("data-card") : p.key); a.textContent = p.title; td.appendChild(a);
+      a.addEventListener("click", function (e) { e.preventDefault(); openCard(p, a); });
       td.appendChild(document.createTextNode(" (" + p.author + " et al.)"));
       tr.appendChild(td);
       [JOURNAL[p.journal], p.year, fmt(p.cites), METHOD[p.method] + (p.ed ? " (ED)" : ""),

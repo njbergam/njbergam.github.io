@@ -1,0 +1,6 @@
+---
+permalink: /embeddings/cards.json
+layout: null
+sitemap: false
+---
+{{ site.data.embedding_cards | jsonify }}
